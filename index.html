@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة السوبر ماركت الذكي</title>
+    <style>
+        :root {
+            --bg-main: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --primary: #0F766E;
+            --primary-hover: #115E59;
+            --text-main: #1E293B;
+            --text-muted: #475569;
+            --danger: #DC2626;
+            --success: #16A34A;
+            --warning: #D97706;
+            --border: #CBD5E1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            padding: 15px 25px;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 2px solid transparent;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 16px;
+            border-right: 6px solid var(--primary);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+        }
+
+        .stat-card.profit { border-color: var(--success); }
+        .stat-card.debt { border-color: var(--danger); }
+        .stat-card.warning { border-color: var(--warning); }
+
+        .stat-title {
+            color: var(--text-muted);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg-main);
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px 16px;
+            font-size: 19px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: #F8FAFC;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #FFFFFF;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            font-size: 19px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            background: var(--primary);
+            transition: 0.2s;
+        }
+
+        .btn:hover { background: var(--primary-hover); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+            font-size: 19px;
+        }
+
+        th {
+            background: var(--bg-main);
+            font-weight: 800;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .bg-green { background: var(--success); }
+        .bg-red { background: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>نظام المحلات الذكي</h1>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">أدخل رمز تفعيل المحل للدخول</p>
+            <input type="text" id="store-code" placeholder="مثال: STORE101 أو ADMIN999" style="margin-bottom: 15px; text-align: center;">
+            <button class="btn" style="width: 100%;" onclick="login()">دخول للنظام</button>
+            <p id="login-error" style="color: var(--danger); margin-top: 15px; font-weight: 700;"></p>
+            <div style="margin-top: 20px; font-size: 16px; color: var(--text-muted); background: #F8FAFC; padding: 12px; border-radius: 8px;">
+                للتجربة الفورية:<br>
+                كود صاحب المحل: <b>STORE101</b><br>
+                كود لوحة تحكمك (المدير العام): <b>ADMIN999</b>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-screen" style="display: none;">
+        <header>
+            <h2 id="header-store-name">سوبر ماركت البركة</h2>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span id="sub-status" class="badge bg-green">الاشتراك ساري</span>
+                <button class="btn btn-danger" style="padding: 8px 16px; font-size: 16px;" onclick="logout()">خروج</button>
+            </div>
+        </header>
+
+        <nav id="main-nav">
+            <button class="nav-btn active" onclick="showTab('pos', this)">🛒 نقطة البيع (الكاشير)</button>
+            <button class="nav-btn" onclick="showTab('debts', this)">📒 ديون الزبائن</button>
+            <button class="nav-btn" onclick="showTab('inventory', this)">📦 المخزون والأسعار</button>
+            <button class="nav-btn" onclick="showTab('suppliers', this)">🚚 فواتير الموردين</button>
+            <button class="nav-btn" onclick="showTab('reports', this)">📊 الأرباح والتقارير</button>
+            <button class="nav-btn" id="admin-tab-btn" style="display: none; background: #1E293B; color: #FBBF24;" onclick="showTab('superadmin', this)">👑 إدارة الاشتراكات (لك)</button>
+        </nav>
+
+        <div class="container">
+            <div id="pos" class="section active">
+                <div class="card">
+                    <h3>فاتورة بيع جديدة</h3>
+                    <div class="form-grid">
+                        <select id="pos-product">
+                            <option value="">-- اختر المادة --</option>
+                        </select>
+                        <input type="number" id="pos-qty" value="1" min="1" placeholder="الكمية">
+                        <select id="pos-type" onchange="toggleCustomerInput()">
+                            <option value="cash">بيع نقدي (كاش)</option>
+                            <option value="debt">بيع بالدين (آجل)</option>
+                        </select>
+                        <input type="text" id="pos-customer" placeholder="اسم الزبون المدين" style="display: none;">
+                    </div>
+                    <button class="btn btn-success" onclick="processSale()">✅ إتمام عملية البيع</button>
+                </div>
+
+                <div class="card">
+                    <h3>آخر المبيعات اليوم</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>المادة</th>
+                                    <th>الكمية</th>
+                                    <th>الإجمالي</th>
+                                    <th>نوع الدفع</th>
+                                    <th>الزبون</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="debts" class="section">
+                <div class="card">
+                    <h3>البحث في ديون الزبائن وتسديد الدفعات</h3>
+                    <input type="text" id="search-debt" placeholder="🔍 اكتب اسم الزبون للبحث الفوري..." onkeyup="renderDebts()" style="margin-bottom: 20px;">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>اسم الزبون</th>
+                                    <th>مجموع الدين الحالي</th>
+                                    <th>تفاصيل المشتريات</th>
+                                    <th>تسديد دفعة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="debts-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="inventory" class="section">
+                <div class="card">
+                    <h3>إضافة مادة جديدة للمحل</h3>
+                    <div class="form-grid">
+                        <input type="text" id="inv-name" placeholder="اسم المادة (مثال: زيت دوار الشمس 1 لتر)">
+                        <input type="number" id="inv-cost" placeholder="سعر التكلفة (الشراء)">
+                        <input type="number" id="inv-price" placeholder="سعر المبيع للزبون">
+                        <input type="number" id="inv-stock" placeholder="الكمية المتوفرة بالمحل">
+                    </div>
+                    <button class="btn" onclick="addProduct()">➕ حفظ المادة في المخزون</button>
+                </div>
+
+                <div class="card">
+                    <h3>جرد المواد المتوفرة</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>المادة</th>
+                                    <th>سعر التكلفة</th>
+                                    <th>سعر المبيع</th>
+                                    <th>الكمية الباقية</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="suppliers" class="section">
+                <div class="card">
+                    <h3>تسجيل فاتورة مورد (بضاعة واردة)</h3>
+                    <div class="form-grid">
+                        <input type="text" id="sup-name" placeholder="اسم المورد أو الشركة">
+                        <input type="number" id="sup-total" placeholder="قيمة الفاتورة الكلية">
+                        <input type="number" id="sup-paid" placeholder="المبلغ المدفوع نقداً">
+                    </div>
+                    <button class="btn" onclick="addSupplier()">💾 تسجيل الفاتورة</button>
+                </div>
+                <div class="card">
+                    <h3>حسابات الموردين</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المورد</th>
+                                <th>إجمالي الفاتورة</th>
+                                <th>المدفوع</th>
+                                <th>الباقي للمورد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="suppliers-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="reports" class="section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">إجمالي مبيعات اليوم</div>
+                        <div class="stat-value" id="rep-sales">0 ل.س</div>
+                    </div>
+                    <div class="stat-card profit">
+                        <div class="stat-title">صافي الربح الحقيقي</div>
+                        <div class="stat-value" style="color: var(--success);" id="rep-profit">0 ل.س</div>
+                    </div>
+                    <div class="stat-card debt">
+                        <div class="stat-title">إجمالي الديون عند الزبائن</div>
+                        <div class="stat-value" style="color: var(--danger);" id="rep-debts">0 ل.س</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="superadmin" class="section">
+                <div class="card">
+                    <h3>👑 لوحة تحكمك الخاصة (إدارة اشتراكات المحلات)</h3>
+                    <p style="margin-bottom: 15px; color: var(--text-muted);">من هنا تتحكم بتفعيل أو إيقاف التطبيق عن أي محل لم يدفع الاشتراك الشهري.</p>
+                    <div class="form-grid">
+                        <input type="text" id="new-store-name" placeholder="اسم السوبر ماركت الجديد">
+                        <input type="text" id="new-store-code" placeholder="كود التفعيل (مثال: STORE102)">
+                    </div>
+                    <button class="btn" onclick="addStore()">➕ إنشاء اشتراك لمحل جديد</button>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم المحل</th>
+                                <th>كود الدخول</th>
+                                <th>حالة الاشتراك</th>
+                                <th>تحكم سريع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stores-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stores = JSON.parse(localStorage.getItem('stores')) || [
+            { code: 'STORE101', name: 'سوبر ماركت البركة', active: true },
+            { code: 'STORE102', name: 'سوبر ماركت الأمانة', active: false }
+        ];
+
+        let products = JSON.parse(localStorage.getItem('products')) || [
+            { id: 1, name: 'سكر أبيض 1 كغ', cost: 10000, price: 12000, stock: 50 },
+            { id: 2, name: 'زيت نباتي 1 لتر', cost: 18000, price: 21000, stock: 30 },
+            { id: 3, name: 'شاي أسود 500 غ', cost: 25000, price: 30000, stock: 15 }
+        ];
+
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let debts = JSON.parse(localStorage.getItem('debts')) || {};
+        let suppliers = JSON.parse(localStorage.getItem('suppliers')) || [];
+
+        function formatMoney(num) {
+            return Number(num).toLocaleString('en-US') + ' ل.س';
+        }
+
+        function login() {
+            const code = document.getElementById('store-code').value.trim().toUpperCase();
+            const errorEl = document.getElementById('login-error');
+
+            if (code === 'ADMIN999') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-screen').style.display = 'block';
+                document.getElementById('header-store-name').innerText = 'لوحة الإدارة العامة';
+                document.getElementById('admin-tab-btn').style.display = 'inline-block';
+                renderAll();
+                return;
+            }
+
+            const store = stores.find(s => s.code === code);
+            if (!store) {
+                errorEl.innerText = '❌ كود التفعيل غير صحيح!';
+                return;
+            }
+
+            if (!store.active) {
+                errorEl.innerText = '⛔ عذراً، اشتراك هذا المحل متوقف أو منتهي. يرجى التواصل مع الإدارة لتجديد الاشتراك.';
+                return;
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            document.getElementById('header-store-name').innerText = store.name;
+            renderAll();
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            renderAll();
+        }
+
+        function toggleCustomerInput() {
+            const type = document.getElementById('pos-type').value;
+            document.getElementById('pos-customer').style.display = type === 'debt' ? 'block' : 'none';
+        }
+
+        function processSale() {
+            const prodId = Number(document.getElementById('pos-product').value);
+            const qty = Number(document.getElementById('pos-qty').value);
+            const type = document.getElementById('pos-type').value;
+            const customer = document.getElementById('pos-customer').value.trim();
+
+            const product = products.find(p => p.id === prodId);
+            if (!product || qty <= 0) return alert('يرجى اختيار المادة والكمية بشكل صحيح');
+            if (product.stock < qty) return alert('الكمية المطلوبة غير متوفرة في المخزون! المتوفر: ' + product.stock);
+            if (type === 'debt' && !customer) return alert('يرجى كتابة اسم الزبون لتسجيل الدين');
+
+            const total = product.price * qty;
+            const profit = (product.price - product.cost) * qty;
+
+            product.stock -= qty;
+
+            sales.unshift({
+                name: product.name,
+                qty: qty,
+                total: total,
+                profit: profit,
+                type: type === 'cash' ? 'نقدي' : 'دين',
+                customer: type === 'debt' ? customer : '-'
+            });
+
+            if (type === 'debt') {
+                if (!debts[customer]) {
+                    debts[customer] = { total: 0, items: [] };
+                }
+                debts[customer].total += total;
+                debts[customer].items.push(`${product.name} (×${qty}) - ${formatMoney(total)}`);
+            }
+
+            saveData();
+            renderAll();
+            alert('✅ تمت عملية البيع بنجاح!');
+        }
+
+        function payDebt(customer) {
+            const amount = Number(prompt(`كم المبلغ الذي دفعه الزبون (${customer})؟`));
+            if (!amount || amount <= 0) return;
+
+            debts[customer].total -= amount;
+            if (debts[customer].total < 0) debts[customer].total = 0;
+            debts[customer].items.push(`💵 تسديد دفعة: -${formatMoney(amount)}`);
+
+            saveData();
+            renderDebts();
+        }
+
+        function addProduct() {
+            const name = document.getElementById('inv-name').value.trim();
+            const cost = Number(document.getElementById('inv-cost').value);
+            const price = Number(document.getElementById('inv-price').value);
+            const stock = Number(document.getElementById('inv-stock').value);
+
+            if (!name || !cost || !price) return alert('يرجى تعبئة كافة البيانات');
+
+            products.push({ id: Date.now(), name, cost, price, stock });
+            saveData();
+            renderAll();
+            document.getElementById('inv-name').value = '';
+            document.getElementById('inv-cost').value = '';
+            document.getElementById('inv-price').value = '';
+            document.getElementById('inv-stock').value = '';
+        }
+
+        function addSupplier() {
+            const name = document.getElementById('sup-name').value.trim();
+            const total = Number(document.getElementById('sup-total').value);
+            const paid = Number(document.getElementById('sup-paid').value);
+            if (!name || !total) return alert('أدخل اسم المورد وقيمة الفاتورة');
+
+            suppliers.push({ name, total, paid, remaining: total - paid });
+            saveData();
+            renderAll();
+        }
+
+        function addStore() {
+            const name = document.getElementById('new-store-name').value.trim();
+            const code = document.getElementById('new-store-code').value.trim().toUpperCase();
+            if (!name || !code) return alert('أدخل اسم المحل وكود الدخول');
+
+            stores.push({ name, code, active: true });
+            saveData();
+            renderStores();
+        }
+
+        function toggleStoreStatus(index) {
+            stores[index].active = !stores[index].active;
+            saveData();
+            renderStores();
+        }
+
+        function saveData() {
+            localStorage.setItem('stores', JSON.stringify(stores));
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('sales', JSON.stringify(sales));
+            localStorage.setItem('debts', JSON.stringify(debts));
+            localStorage.setItem('suppliers', JSON.stringify(suppliers));
+        }
+
+        function renderAll() {
+            const select = document.getElementById('pos-product');
+            const invTable = document.getElementById('inventory-table');
+            select.innerHTML = '<option value="">-- اختر المادة --</option>';
+            invTable.innerHTML = '';
+
+            products.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name} - (${formatMoney(p.price)}) [الباقي: ${p.stock}]</option>`;
+                invTable.innerHTML += `
+                    <tr>
+                        <td><b>${p.name}</b></td>
+                        <td>${formatMoney(p.cost)}</td>
+                        <td>${formatMoney(p.price)}</td>
+                        <td><span class="badge ${p.stock < 5 ? 'bg-red' : 'bg-green'}">${p.stock} قطعة</span></td>
+                    </tr>`;
+            });
+
+            const salesTable = document.getElementById('sales-table');
+            salesTable.innerHTML = '';
+            let totalSales = 0;
+            let totalProfit = 0;
+
+            sales.forEach(s => {
+                totalSales += s.total;
+                totalProfit += s.profit;
+                salesTable.innerHTML += `
+                    <tr>
+                        <td>${s.name}</td>
+                        <td>${s.qty}</td>
+                        <td><b>${formatMoney(s.total)}</b></td>
+                        <td><span class="badge ${s.type === 'نقدي' ? 'bg-green' : 'bg-red'}">${s.type}</span></td>
+                        <td>${s.customer}</td>
+                    </tr>`;
+            });
+
+            document.getElementById('rep-sales').innerText = formatMoney(totalSales);
+            document.getElementById('rep-profit').innerText = formatMoney(totalProfit);
+
+            renderDebts();
+            renderSuppliers();
+            renderStores();
+        }
+
+        function renderDebts() {
+            const search = document.getElementById('search-debt').value.trim();
+            const table = document.getElementById('debts-table');
+            table.innerHTML = '';
+            let totalAllDebts = 0;
+
+            for (let customer in debts) {
+                totalAllDebts += debts[customer].total;
+                if (search && !customer.includes(search)) continue;
+
+                table.innerHTML += `
+                    <tr>
+                        <td><b>${customer}</b></td>
+                        <td style="color: var(--danger); font-weight: 800;">${formatMoney(debts[customer].total)}</td>
+                        <td style="font-size: 17px;">${debts[customer].items.join('<br>')}</td>
+                        <td><button class="btn btn-warning" onclick="payDebt('${customer}')">💵 خصم دفعة</button></td>
+                    </tr>`;
+            }
+            document.getElementById('rep-debts').innerText = formatMoney(totalAllDebts);
+        }
+
+        function renderSuppliers() {
+            const table = document.getElementById('suppliers-table');
+            table.innerHTML = '';
+            suppliers.forEach(s => {
+                table.innerHTML += `
+                    <tr>
+                        <td><b>${s.name}</b></td>
+                        <td>${formatMoney(s.total)}</td>
+                        <td>${formatMoney(s.paid)}</td>
+                        <td style="color: var(--danger); font-weight: 700;">${formatMoney(s.remaining)}</td>
+                    </tr>`;
+            });
+        }
+
+        function renderStores() {
+            const table = document.getElementById('stores-table');
+            if (!table) return;
+            table.innerHTML = '';
+            stores.forEach((st, idx) => {
+                table.innerHTML += `
+                    <tr>
+                        <td><b>${st.name}</b></td>
+                        <td>${st.code}</td>
+                        <td><span class="badge ${st.active ? 'bg-green' : 'bg-red'}">${st.active ? 'مفعل' : 'متوقف'}</span></td>
+                        <td><button class="btn ${st.active ? 'btn-danger' : 'btn-success'}" onclick="toggleStoreStatus(${idx})">${st.active ? 'إيقاف الاشتراك' : 'تفعيل الاشتراك'}</button></td>
+                    </tr>`;
+            });
+        }
+    </script>
+</body>
+</html>
