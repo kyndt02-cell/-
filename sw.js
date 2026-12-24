@@ -1,4 +1,4 @@
-const CACHE_NAME = 'markit-z-v2';
+const CACHE_NAME = 'markit-z-v3';
 const ASSETS = [
   './',
   './index.html',
