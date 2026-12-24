@@ -38,8 +38,8 @@
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
-            font-size: 16px;
-            line-height: 1.5;
+            font-size: 15px;
+            line-height: 1.45;
         }
 
         /* شريط التثبيت */
@@ -47,7 +47,7 @@
             display: none;
             background: #1E293B;
             color: white;
-            padding: 10px 16px;
+            padding: 8px 14px;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
@@ -65,38 +65,38 @@
 
         .login-box {
             background: var(--bg-card);
-            padding: 30px 24px;
-            border-radius: 18px;
+            padding: 28px 22px;
+            border-radius: 16px;
             box-shadow: 0 20px 35px rgba(0,0,0,0.2);
             width: 100%;
-            max-width: 400px;
+            max-width: 390px;
             text-align: center;
         }
 
         .logo-badge {
-            width: 64px;
-            height: 64px;
+            width: 60px;
+            height: 60px;
             background: var(--primary);
             color: white;
-            border-radius: 16px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 800;
-            margin: 0 auto 12px;
+            margin: 0 auto 10px;
         }
 
         /* الشريط العلوي */
         header {
             background: var(--primary);
             color: white;
-            padding: 12px 18px;
+            padding: 10px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             position: sticky;
             top: 0;
             z-index: 100;
@@ -114,9 +114,9 @@
             background: #FBBF24;
             color: #1E293B;
             border: none;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 15px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             display: flex;
@@ -130,9 +130,9 @@
         }
 
         .status-pill {
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 20px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             background: rgba(255,255,255,0.2);
         }
@@ -141,7 +141,7 @@
         nav.admin-nav {
             display: flex;
             gap: 8px;
-            padding: 10px 16px;
+            padding: 9px 14px;
             background: var(--bg-card);
             border-bottom: 2px solid var(--border);
             overflow-x: auto;
@@ -151,9 +151,9 @@
             background: var(--bg-main);
             color: var(--text-main);
             border: 2px solid transparent;
-            padding: 9px 14px;
-            border-radius: 10px;
-            font-size: 15px;
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -166,8 +166,8 @@
 
         .container {
             max-width: 1250px;
-            margin: 16px auto;
-            padding: 0 14px 40px;
+            margin: 14px auto;
+            padding: 0 12px 35px;
         }
 
         .section { display: none; }
@@ -176,18 +176,18 @@
         /* تبويبات تعدد الفواتير */
         .invoice-tabs {
             display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: 6px;
+            margin-bottom: 10px;
             overflow-x: auto;
             padding-bottom: 4px;
         }
 
         .inv-tab {
-            padding: 9px 15px;
+            padding: 7px 13px;
             background: white;
             border: 2px solid var(--border);
-            border-radius: 10px;
-            font-size: 15px;
+            border-radius: 9px;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -202,18 +202,18 @@
         /* البطاقات */
         .card {
             background: var(--bg-card);
-            padding: 16px;
-            border-radius: 14px;
+            padding: 14px;
+            border-radius: 12px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .card h3 {
-            font-size: 18px;
-            margin-bottom: 12px;
+            font-size: 16px;
+            margin-bottom: 10px;
             color: var(--primary);
             border-bottom: 2px solid var(--bg-main);
-            padding-bottom: 8px;
+            padding-bottom: 6px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -221,17 +221,17 @@
 
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 10px;
-            margin-bottom: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px;
+            margin-bottom: 10px;
         }
 
         input, select {
             width: 100%;
-            padding: 10px 12px;
-            font-size: 16px;
+            padding: 9px 11px;
+            font-size: 15px;
             border: 2px solid var(--border);
-            border-radius: 10px;
+            border-radius: 9px;
             background: #F8FAFC;
         }
 
@@ -242,52 +242,79 @@
         }
 
         .btn {
-            padding: 10px 16px;
-            font-size: 15px;
+            padding: 9px 14px;
+            font-size: 14px;
             font-weight: 700;
             border: none;
-            border-radius: 10px;
+            border-radius: 9px;
             cursor: pointer;
             color: white;
             background: var(--primary);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .btn-success { background: var(--success); }
         .btn-danger { background: var(--danger); }
         .btn-warning { background: var(--warning); }
         .btn-dark { background: #1E293B; }
-        .btn-sm { padding: 5px 10px; font-size: 14px; border-radius: 7px; }
+        .btn-sm { padding: 4px 8px; font-size: 13px; border-radius: 6px; }
 
         /* الإحصائيات */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         .stat-card {
             background: var(--bg-card);
-            padding: 16px;
-            border-radius: 14px;
+            padding: 14px;
+            border-radius: 12px;
             border-right: 5px solid var(--primary);
             box-shadow: 0 2px 5px rgba(0,0,0,0.04);
         }
 
-        .stat-title { color: var(--text-muted); font-size: 15px; font-weight: 700; }
-        .stat-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+        .stat-title { color: var(--text-muted); font-size: 14px; font-weight: 700; }
+        .stat-value { font-size: 20px; font-weight: 800; margin-top: 3px; }
 
         /* الجداول */
         .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); font-size: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
         th { background: var(--bg-main); font-weight: 800; color: var(--text-main); }
 
-        .badge { padding: 3px 9px; border-radius: 7px; font-size: 13px; font-weight: 700; color: white; }
+        /* تنسيق جدول الفاتورة الجاهز المكون من 15 خانة */
+        .invoice-grid-table {
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .invoice-grid-table th {
+            background: var(--primary);
+            color: white;
+            padding: 7px 6px;
+            font-size: 13px;
+            border-left: 1px solid rgba(255,255,255,0.2);
+        }
+        .invoice-grid-table td {
+            padding: 5px 6px;
+            font-size: 13px;
+            height: 31px;
+            border-bottom: 1px solid #CBD5E1;
+            border-left: 1px solid #E2E8F0;
+        }
+        .invoice-grid-table tr:nth-child(even) {
+            background-color: #F8FAFC;
+        }
+        .empty-slot-row td {
+            color: #94A3B8;
+        }
+
+        .badge { padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; color: white; }
         .bg-green { background: var(--success); }
         .bg-red { background: var(--danger); }
         .bg-orange { background: var(--warning); }
@@ -296,21 +323,21 @@
         .invoice-footer-box {
             background: #F8FAFC;
             border: 2px solid var(--primary);
-            border-radius: 12px;
-            padding: 14px;
-            margin-top: 14px;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
         }
 
         .grand-total-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 800;
             color: var(--primary-dark);
-            padding-bottom: 10px;
+            padding-bottom: 8px;
             border-bottom: 2px dashed var(--border);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         /* تنسيق الطباعة الحرارية والعادية */
@@ -356,7 +383,7 @@
 
     <!-- شريط تثبيت التطبيق -->
     <div id="install-banner">
-        <span style="font-size: 14px; font-weight: 700;">📲 ثبّت Markit-Z على جهازك للعمل بدون نت</span>
+        <span style="font-size: 13px; font-weight: 700;">📲 ثبّت Markit-Z على جهازك للعمل بدون نت</span>
         <button class="btn btn-success btn-sm" onclick="installPWA()">تثبيت الآن</button>
     </div>
 
@@ -364,11 +391,11 @@
     <div id="login-screen">
         <div class="login-box">
             <div class="logo-badge">MZ</div>
-            <h1 style="font-size: 24px; color: var(--primary); margin-bottom: 4px;">Markit-Z</h1>
-            <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 15px;">نظام إدارة السوبر ماركت ونقاط البيع السحابي</p>
-            <input type="text" id="store-code" placeholder="أدخل كود تفعيل المحل" style="margin-bottom: 12px; text-align: center; font-weight: 700;">
+            <h1 style="font-size: 22px; color: var(--primary); margin-bottom: 4px;">Markit-Z</h1>
+            <p style="color: var(--text-muted); margin-bottom: 16px; font-size: 14px;">نظام إدارة السوبر ماركت ونقاط البيع السحابي</p>
+            <input type="text" id="store-code" placeholder="أدخل كود تفعيل المحل" style="margin-bottom: 10px; text-align: center; font-weight: 700;">
             <button class="btn" style="width: 100%;" onclick="login()">دخول للنظام</button>
-            <p id="login-error" style="color: var(--danger); margin-top: 10px; font-weight: 700; font-size: 14px;"></p>
+            <p id="login-error" style="color: var(--danger); margin-top: 8px; font-weight: 700; font-size: 13px;"></p>
         </div>
     </div>
 
@@ -376,7 +403,7 @@
     <div id="app-screen" style="display: none;">
         <header>
             <div>
-                <h2 id="header-store-name" style="font-size: 19px;">Markit-Z</h2>
+                <h2 id="header-store-name" style="font-size: 18px;">Markit-Z</h2>
                 <span id="conn-status" class="status-pill">🟢 متصل بالسحابة</span>
             </div>
             <div class="header-actions">
@@ -395,8 +422,8 @@
             <!-- إضافة مادة إلى الفاتورة الحالية -->
             <div class="card">
                 <h3>
-                    <span>➕ إضافة مادة للفاتورة</span>
-                    <span id="current-inv-label" style="font-size: 14px; background: var(--primary-light); color: var(--primary-dark); padding: 3px 10px; border-radius: 8px;">زبون 1</span>
+                    <span>➕ إدخال مادة إلى الفاتورة</span>
+                    <span id="current-inv-label" style="font-size: 13px; background: var(--primary-light); color: var(--primary-dark); padding: 2px 9px; border-radius: 7px;">زبون 1</span>
                 </h3>
                 <div class="form-grid">
                     <div style="grid-column: span 2;">
@@ -404,25 +431,26 @@
                         <datalist id="products-datalist"></datalist>
                     </div>
                     <input type="number" id="pos-qty" value="1" min="1" placeholder="الكمية">
-                    <button class="btn" onclick="addToCart()">⬇️ إدراج في الفاتورة</button>
+                    <button class="btn" onclick="addToCart()">⬇️ إضافة للجدول</button>
                 </div>
             </div>
 
-            <!-- جدول فاتورة الزبون الموحد -->
+            <!-- جدول فاتورة الزبون الجاهز (15 خانة مرتبة) -->
             <div class="card">
                 <h3>
-                    <span>🧾 فاتورة الزبون الحالية</span>
-                    <button class="btn btn-danger btn-sm" onclick="clearCurrentCart()">🗑️ تفريغ الفاتورة</button>
+                    <span>🧾 جدول فاتورة الزبون (15 خانة جاهزة)</span>
+                    <button class="btn btn-danger btn-sm" onclick="clearCurrentCart()">🗑️ تفريغ الجدول</button>
                 </h3>
                 <div class="table-responsive">
-                    <table>
+                    <table class="invoice-grid-table">
                         <thead>
                             <tr>
-                                <th>المادة</th>
-                                <th>الكمية</th>
-                                <th>سعر القطعة</th>
-                                <th>المجموع</th>
-                                <th>حذف</th>
+                                <th style="width: 40px; text-align: center;">#</th>
+                                <th>اسم المادة</th>
+                                <th style="width: 110px; text-align: center;">الكمية</th>
+                                <th style="width: 110px;">سعر القطعة</th>
+                                <th style="width: 120px;">المجموع</th>
+                                <th style="width: 55px; text-align: center;">حذف</th>
                             </tr>
                         </thead>
                         <tbody id="cart-table"></tbody>
@@ -445,7 +473,7 @@
                         <datalist id="customers-datalist"></datalist>
                     </div>
 
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
                         <button class="btn btn-success" style="flex: 1;" onclick="checkoutCart(false)">✅ حفظ الفاتورة</button>
                         <button class="btn btn-dark" style="flex: 1;" onclick="checkoutCart(true)">🖨️ حفظ وطباعة الفاتورة</button>
                     </div>
@@ -470,7 +498,7 @@
                 <div id="debts" class="section active">
                     <div class="card">
                         <h3>📒 سجل ديون الزبائن وتسديد الدفعات</h3>
-                        <input type="text" id="search-debt" placeholder="🔍 ابحث باسم الزبون لعرض رصيده..." onkeyup="renderDebts()" style="margin-bottom: 12px;">
+                        <input type="text" id="search-debt" placeholder="🔍 ابحث باسم الزبون لعرض رصيده..." onkeyup="renderDebts()" style="margin-bottom: 10px;">
                         <div class="table-responsive">
                             <table>
                                 <thead>
@@ -643,7 +671,7 @@
                 </div>
                 <button class="btn" onclick="createStoreSubscription()">➕ تفعيل اشتراك محل جديد</button>
 
-                <div class="table-responsive" style="margin-top: 15px;">
+                <div class="table-responsive" style="margin-top: 14px;">
                     <table>
                         <thead>
                             <tr>
@@ -957,34 +985,47 @@
             renderCart();
         }
 
+        // عرض جدول الفاتورة الجاهز المكون من 15 خانة (أو أكثر إذا زادت المواد)
         function renderCart() {
             const currentInv = openInvoices.find(i => i.id === activeInvoiceId);
             const tbody = document.getElementById('cart-table');
             tbody.innerHTML = '';
             let grandTotal = 0;
 
-            if (!currentInv || currentInv.items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">الفاتورة فارغة.. أضف مواد من الأعلى</td></tr>`;
-                document.getElementById('cart-grand-total').innerText = '0 ل.س';
-                return;
-            }
+            const items = currentInv ? currentInv.items : [];
+            const minRows = 15;
+            const totalRows = Math.max(minRows, items.length);
 
-            currentInv.items.forEach((item, idx) => {
-                const rowTotal = item.price * item.qty;
-                grandTotal += rowTotal;
-                tbody.innerHTML += `
-                    <tr>
-                        <td><b>${item.name}</b></td>
-                        <td>
-                            <button class="btn btn-sm" style="padding:2px 8px;" onclick="updateCartItemQty(${idx}, 1)">+</button>
-                            <b style="margin:0 6px;">${item.qty}</b>
-                            <button class="btn btn-sm btn-warning" style="padding:2px 8px;" onclick="updateCartItemQty(${idx}, -1)">-</button>
-                        </td>
-                        <td>${formatMoney(item.price)}</td>
-                        <td><b>${formatMoney(rowTotal)}</b></td>
-                        <td><button class="btn btn-danger btn-sm" onclick="removeCartItem(${idx})">✕</button></td>
-                    </tr>`;
-            });
+            for (let i = 0; i < totalRows; i++) {
+                if (i < items.length) {
+                    const item = items[i];
+                    const rowTotal = item.price * item.qty;
+                    grandTotal += rowTotal;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="text-align: center; font-weight: 700; color: var(--primary);">${i + 1}</td>
+                            <td><b>${item.name}</b></td>
+                            <td style="text-align: center;">
+                                <button class="btn btn-sm" style="padding:1px 7px;" onclick="updateCartItemQty(${i}, 1)">+</button>
+                                <b style="margin:0 5px;">${item.qty}</b>
+                                <button class="btn btn-sm btn-warning" style="padding:1px 7px;" onclick="updateCartItemQty(${i}, -1)">-</button>
+                            </td>
+                            <td>${formatMoney(item.price)}</td>
+                            <td><b>${formatMoney(rowTotal)}</b></td>
+                            <td style="text-align: center;"><button class="btn btn-danger btn-sm" style="padding:1px 7px;" onclick="removeCartItem(${i})">✕</button></td>
+                        </tr>`;
+                } else {
+                    tbody.innerHTML += `
+                        <tr class="empty-slot-row">
+                            <td style="text-align: center;">${i + 1}</td>
+                            <td>—</td>
+                            <td style="text-align: center;">—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td style="text-align: center;">—</td>
+                        </tr>`;
+                }
+            }
 
             document.getElementById('cart-grand-total').innerText = formatMoney(grandTotal);
         }
@@ -997,7 +1038,7 @@
         // إتمام الفاتورة وحفظها وطباعتها
         function checkoutCart(shouldPrint) {
             const currentInv = openInvoices.find(i => i.id === activeInvoiceId);
-            if (!currentInv || currentInv.items.length === 0) return alert("الفاتورة فارغة!");
+            if (!currentInv || currentInv.items.length === 0) return alert("الجدول فارغ! أضف مادة واحدة على الأقل.");
 
             const type = document.getElementById('pos-type').value;
             const customer = document.getElementById('pos-customer').value.trim();
@@ -1220,8 +1261,8 @@
                 histTable.innerHTML += `
                     <tr>
                         <td><b>#${inv.invNumber}</b></td>
-                        <td style="font-size:13px;">${inv.date}</td>
-                        <td style="font-size:13px;">${itemsText}</td>
+                        <td style="font-size:12px;">${inv.date}</td>
+                        <td style="font-size:12px;">${itemsText}</td>
                         <td><b>${formatMoney(inv.total)}</b></td>
                         <td><span class="badge ${inv.type === 'نقدي' ? 'bg-green' : 'bg-red'}">${inv.customer}</span></td>
                         <td><button class="btn btn-dark btn-sm" onclick='printReceipt(storeData.invoices[${idx}])'>🖨️</button></td>
@@ -1254,7 +1295,7 @@
                     <tr>
                         <td><b>${cust}</b></td>
                         <td style="color:var(--danger); font-weight:800;">${formatMoney(storeData.debts[cust].total)}</td>
-                        <td style="font-size:13px;">${storeData.debts[cust].logs.slice(0, 4).join('<br>')}</td>
+                        <td style="font-size:12px;">${storeData.debts[cust].logs.slice(0, 4).join('<br>')}</td>
                         <td><button class="btn btn-warning btn-sm" onclick="payDebt('${cust}')">💵 دفعة</button></td>
                     </tr>`;
             }
