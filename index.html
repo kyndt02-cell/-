@@ -1,392 +1,268 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Markit-Z | نظام إدارة السوبر ماركت السحابي</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --primary-light: #3b82f6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --dark: #0f172a;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --border: #cbd5e1;
-        }
-        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg); color: var(--dark); font-size: 14px; }
-        
-        .overlay-screen {
-            position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a);
-            display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
-        }
-        .login-box {
-            background: var(--card); padding: 30px; border-radius: 16px; width: 100%; max-width: 400px;
-            text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
-        }
-        .logo-badge {
-            width: 70px; height: 70px; background: var(--primary); color: white; font-size: 28px;
-            font-weight: 800; border-radius: 18px; display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 15px; box-shadow: 0 4px 12px rgba(30,58,138,0.4);
-        }
-        .suspended-screen { background: #7f1d1d !important; color: white; text-align: center; }
-        .suspended-box { background: #991b1b; border: 2px solid #f87171; padding: 30px; border-radius: 16px; max-width: 450px; }
-
-        header {
-            background: var(--primary); color: white; padding: 12px 20px;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .header-brand { display: flex; align-items: center; gap: 10px; }
-        .header-brand span.mz { background: white; color: var(--primary); font-weight: 800; padding: 4px 10px; border-radius: 8px; }
-        .date-banner {
-            background: rgba(255,255,255,0.15); padding: 6px 15px; border-radius: 8px;
-            font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px;
-        }
-        .status-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; display: inline-block; }
-
-        .btn {
-            padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;
-            transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;
-        }
-        .btn:active { transform: scale(0.97); }
-        .btn-primary { background: var(--primary-light); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-dark { background: var(--dark); color: white; }
-        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: white; }
-
-        input, select {
-            width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-            font-size: 14px; outline: none; transition: 0.2s; background: white;
-        }
-        input:focus, select:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-
-        .container { max-width: 1200px; margin: 15px auto; padding: 0 15px; }
-
-        .daily-drawer-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 15px;
-        }
-        .drawer-card {
-            background: var(--card); padding: 15px 20px; border-radius: 12px;
-            border-right: 5px solid var(--success); box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .drawer-card.debt { border-right-color: var(--warning); }
-        .drawer-card h4 { color: #64748b; font-size: 13px; margin-bottom: 4px; }
-        .drawer-card .amount { font-size: 22px; font-weight: 800; color: var(--dark); }
-
-        .card {
-            background: var(--card); border-radius: 12px; padding: 18px; margin-bottom: 18px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
-        }
-        .card-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;
-            padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 10px;
-        }
-        .card-header h3 { font-size: 16px; color: var(--primary); }
-
-        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
-
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; }
-        th { background: #f8fafc; color: var(--primary); font-weight: 700; }
-        .pos-table td { height: 28px; padding: 3px 6px; }
-        .pos-table tr:nth-child(even) { background: #f8fafc; }
-
-        .invoice-footer {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
-            margin-top: 15px; padding-top: 15px; border-top: 2px dashed var(--border);
-        }
-        .total-box { font-size: 20px; font-weight: 800; color: var(--primary); background: #eff6ff; padding: 10px 20px; border-radius: 10px; }
-
-        .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
-        .tab-btn {
-            background: white; border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px;
-            font-weight: 700; cursor: pointer; white-space: nowrap; color: #475569;
-        }
-        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .hidden { display: none !important; }
-
-        @media print {
-            body * { visibility: hidden; }
-            #printArea, #printArea * { visibility: visible; }
-            #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 10px; }
-        }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markit-Z</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--p:#1e3a8a;--pl:#3b82f6;--s:#10b981;--w:#f59e0b;--d:#ef4444;--dk:#0f172a;--bg:#f1f5f9}
+*{box-sizing:border-box;font-family:'Cairo',sans-serif;margin:0;padding:0}
+body{background:var(--bg);color:var(--dk);font-size:14px}
+.ov{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e3a8a);display:flex;align-items:center;justify-content:center;z-index:999;padding:15px}
+.box{background:#fff;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center}
+.mz{width:60px;height:60px;background:var(--p);color:#fff;font-size:24px;font-weight:800;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+header{background:var(--p);color:#fff;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.dt{background:rgba(255,255,255,.15);padding:5px 12px;border-radius:8px;font-weight:700;font-size:13px}
+.btn{padding:8px 12px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;color:#fff}
+.bp{background:var(--pl)}.bs{background:var(--s)}.bw{background:var(--w)}.bd{background:var(--d)}.bdk{background:var(--dk)}
+input,select{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+.c{max-width:1100px;margin:12px auto;padding:0 12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.dc{background:#fff;padding:12px 15px;border-radius:12px;border-right:5px solid var(--s);box-shadow:0 2px 4px rgba(0,0,0,.05)}
+.dc.w{border-right-color:var(--w)}
+.am{font-size:20px;font-weight:800}
+.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;flex-wrap:wrap;gap:8px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:12px}
+th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(--p)}
+.pos td{height:26px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tb{background:#fff;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tb.act{background:var(--p);color:#fff}
+.hid{display:none!important}
+@media print{body *{visibility:hidden}#pa,#pa *{visibility:visible}#pa{position:absolute;left:0;top:0;width:100%}}
+</style>
 </head>
 <body>
 
-    <div id="loginScreen" class="overlay-screen">
-        <div class="login-box">
-            <div class="logo-badge">MZ</div>
-            <h2 style="color: var(--primary); margin-bottom: 5px;">Markit-Z</h2>
-            <p style="color: #64748b; margin-bottom: 20px;">نظام إدارة السوبر ماركت ونقاط البيع السحابي</p>
-            <input type="text" id="loginCodeInput" placeholder="أدخل كود الدخول الخاص بالمحل..." style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <button class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;" onclick="handleLogin()">دخول للنظام</button>
-            <p id="loginError" style="color: var(--danger); margin-top: 10px; font-weight: bold;"></p>
-        </div>
-    </div>
+<div id="scLogin" class="ov"><div class="box"><div class="mz">MZ</div><h2 style="color:var(--p)">Markit-Z</h2><p style="color:#64748b;margin-bottom:15px">نظام إدارة السوبر ماركت السحابي</p><input id="inCode" placeholder="أدخل كود الدخول..." style="text-align:center;font-weight:bold;margin-bottom:12px"><button class="btn bp" style="width:100%;padding:10px" onclick="login()">دخول للنظام</button><p id="err" style="color:var(--d);margin-top:8px;font-weight:bold"></p></div></div>
 
-    <div id="suspendedScreen" class="overlay-screen suspended-screen hidden">
-        <div class="suspended-box">
-            <h1 style="font-size: 40px; margin-bottom: 10px;">⛔</h1>
-            <h2 style="margin-bottom: 10px;">تم إيقاف اشتراك المحل</h2>
-            <p style="margin-bottom: 20px; line-height: 1.6;">عذراً، تم إيقاف تفعيل النظام لهذا المتجر من قبل الإدارة العامة. يرجى التواصل مع الدعم الفني لتجديد الاشتراك.</p>
-            <button class="btn btn-dark" onclick="logout()">العودة لشاشة الدخول</button>
-        </div>
-    </div>
+<div id="scStop" class="ov hid" style="background:#7f1d1d"><div class="box" style="background:#991b1b;color:#fff;border:2px solid #f87171"><h1>⛔</h1><h2>تم إيقاف اشتراك المحل</h2><p style="margin:10px 0">يرجى التواصل مع الإدارة لتفعيل الاشتراك.</p><button class="btn bdk" onclick="location.reload()">خروج</button></div></div>
 
-    <header id="mainHeader" class="hidden">
-        <div class="header-brand">
-            <span class="mz">MZ</span>
-            <div>
-                <strong id="headerStoreName" style="font-size: 16px;">Markit-Z</strong>
-                <div style="font-size: 11px; opacity: 0.9;"><span class="status-dot"></span> متصل بالسحابة</div>
-            </div>
-        </div>
+<header id="hd" class="hid">
+<div><strong id="stTitle">Markit-Z</strong></div>
+<div class="dt" id="clk"></div>
+<div style="display:flex;gap:6px">
+<button id="bAdm" class="btn bw hid" onclick="openAdm()">⚙ الإدارة</button>
+<button id="bPos" class="btn bs hid" onclick="openPos()">🛒 الكاشير</button>
+<button class="btn bd" onclick="location.reload()">خروج</button>
+</div>
+</header>
 
-        <div class="date-banner" id="liveDateBanner">📅 جاري تحميل التاريخ...</div>
+<div id="vPos" class="c hid">
+<div class="g3">
+<div class="dc"><small>💵 صندوق الكاش اليومي</small><div class="am" id="dCash">0</div></div>
+<div class="dc w"><small>📒 مبيعات الدين اليوم</small><div class="am" id="dDebt">0</div></div>
+<div class="dc" style="border-right-color:var(--p);display:flex;align-items:center"><button class="btn bdk" style="width:100%" onclick="rstDay()">🔄 تصفير اليوم (تسليم الوردية)</button></div>
+</div>
 
-        <div style="display: flex; gap: 8px;">
-            <button id="toggleAdminBtn" class="btn btn-warning hidden" onclick="toggleAdminView()">⚙ الإدارة والمحاسبة</button>
-            <button id="backToPosBtn" class="btn btn-success hidden" onclick="showPosView()">🛒 العودة للكاشير</button>
-            <button class="btn btn-outline" onclick="logout()">خروج</button>
-        </div>
-    </header>
+<div class="card">
+<div class="ch"><strong>➕ الباركود أو اسم المادة</strong><small style="color:var(--s)">🟢 جاهز للباركود</small></div>
+<div class="gf">
+<div style="grid-column:span 2"><input id="bcIn" list="pList" placeholder="امسح الباركود أو اكتب الاسم..." autofocus><datalist id="pList"></datalist></div>
+<div><input type="number" id="qIn" value="1" step="any"></div>
+<div><button class="btn bp" style="width:100%" onclick="addCart()">⬇ إضافة</button></div>
+</div>
+</div>
 
-    <div id="posView" class="container hidden">
-        <div class="daily-drawer-grid">
-            <div class="drawer-card">
-                <div>
-                    <h4>💵 صندوق الكاش اليومي (النقدي بالدرج)</h4>
-                    <div class="amount" id="dailyCashDisplay">0 ل.س</div>
-                </div>
-                <span style="font-size: 28px;">💰</span>
-            </div>
-            <div class="drawer-card debt">
-                <div>
-                    <h4>📒 مبيعات الدين اليوم (الآجل)</h4>
-                    <div class="amount" id="dailyDebtDisplay">0 ل.س</div>
-                </div>
-                <span style="font-size: 28px;">📝</span>
-            </div>
-            <div class="drawer-card" style="border-right-color: var(--primary); justify-content: center;">
-                <button class="btn btn-dark" style="width: 100%; padding: 12px;" onclick="resetDailyDrawer()">🔄 تصفير صندوق اليوم (تسليم الوردية)</button>
-            </div>
-        </div>
+<div class="card">
+<div class="ch"><strong>🧾 الفاتورة (15 خانة)</strong><button class="btn bd" onclick="cart=[];rCart()">🗑 تفريغ</button></div>
+<div style="overflow-x:auto"><table class="pos"><thead><tr><th>#</th><th>المادة</th><th>الكمية/الوزن</th><th>السعر</th><th>المجموع</th><th>X</th></tr></thead><tbody id="tPos"></tbody></table></div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px">
+<strong style="font-size:18px;color:var(--p)">الإجمالي: <span id="cTot">0</span> ل.س</strong>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<select id="pMeth" style="width:140px" onchange="document.getElementById('cName').classList.toggle('hid',this.value==='cash')"><option value="cash">💵 كاش</option><option value="debt">📒 دين</option></select>
+<input id="cName" list="cList" placeholder="اسم الزبون..." class="hid" style="width:140px"><datalist id="cList"></datalist>
+<button class="btn bs" onclick="pay(0)">✅ حفظ</button>
+<button class="btn bp" onclick="pay(1)">🖨 طباعة</button>
+</div>
+</div>
+</div>
+</div>
 
-        <div class="card">
-            <div class="card-header">
-                <h3>➕ إدخال مادة إلى الفاتورة (يدعم قارئ الباركود)</h3>
-                <span style="font-size: 12px; color: var(--success); font-weight: bold;">🟢 المؤشر جاهز لمسح الباركود</span>
-            </div>
-            <div class="grid-form">
-                <div style="grid-column: span 2;">
-                    <label style="font-size: 12px; font-weight: bold;">امسح الباركود أو ابحث باسم المادة:</label>
-                    <input type="text" id="barcodeInput" list="productsDatalist" placeholder="امسح الباركود هنا أو اكتب اسم المادة..." autofocus>
-                    <datalist id="productsDatalist"></datalist>
-                </div>
-                <div>
-                    <label style="font-size: 12px; font-weight: bold;" id="qtyLabel">الكمية / الوزن:</label>
-                    <input type="number" id="posQtyInput" value="1" step="any" min="0.01">
-                </div>
-                <div>
-                    <button class="btn btn-primary" style="width: 100%; height: 40px;" onclick="addItemFromInput()">⬇ إضافة للجدول</button>
-                </div>
-            </div>
-        </div>
+<div id="vAdm" class="c hid">
+<div class="tabs">
+<button class="tb act" onclick="tab('t1',this)">📦 المخزون</button>
+<button class="tb" onclick="tab('t2',this)">📒 الديون</button>
+<button class="tb" onclick="tab('t3',this)">👷 العمال</button>
+<button class="tb" onclick="tab('t4',this)">🚚 الموردين</button>
+<button class="tb" onclick="tab('t5',this)">📊 التقارير</button>
+</div>
 
-        <div class="card">
-            <div class="card-header">
-                <h3>🧾 جدول فاتورة الزبون (15 خانة جاهزة)</h3>
-                <button class="btn btn-danger" onclick="clearCart()">🗑 تفريغ الجدول</button>
-            </div>
-            <div class="table-responsive">
-                <table class="pos-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 40px;">#</th>
-                            <th>اسم المادة</th>
-                            <th style="width: 110px;">الكمية / الوزن</th>
-                            <th style="width: 110px;">سعر الوحدة</th>
-                            <th style="width: 120px;">المجموع</th>
-                            <th style="width: 60px;">حذف</th>
-                        </tr>
-                    </thead>
-                    <tbody id="posTableBody"></tbody>
-                </table>
-            </div>
+<div id="t1" class="tc card">
+<div class="ch"><strong>➕ تعريف مادة جديدة</strong></div>
+<div class="gf" style="margin-bottom:12px">
+<input id="pBc" placeholder="الباركود (اختياري)">
+<input id="pNm" placeholder="اسم المادة">
+<select id="pUt"><option value="piece">بالقطعة</option><option value="weight">بالوزن (كيلو)</option></select>
+<input type="number" id="pCs" placeholder="التكلفة">
+<input type="number" id="pPr" placeholder="المبيع">
+<input type="number" id="pSt" step="any" placeholder="الكمية">
+<button class="btn bs" onclick="addP()">💾 حفظ</button>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>باركود</th><th>المادة</th><th>النوع</th><th>تكلفة</th><th>مبيع</th><th>متوفر</th><th>حذف</th></tr></thead><tbody id="tInv"></tbody></table></div>
+</div>
 
-            <div class="invoice-footer">
-                <div class="total-box">المجموع الكلي: <span id="cartTotalDisplay">0</span> ل.س</div>
-                
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <select id="paymentMethod" style="width: 180px; font-weight: bold;" onchange="toggleCustomerSelect()">
-                        <option value="cash">💵 دفع نقدي (كاش)</option>
-                        <option value="debt">📒 تسجيل بالدين (آجل)</option>
-                    </select>
-                    
-                    <input type="text" id="debtCustomerName" list="customersDatalist" placeholder="اسم الزبون للدين..." class="hidden" style="width: 180px;">
-                    <datalist id="customersDatalist"></datalist>
+<div id="t2" class="tc card hid"><table><thead><tr><th>الزبون</th><th>الدين</th><th>تسديد</th></tr></thead><tbody id="tDbt"></tbody></table></div>
 
-                    <button class="btn btn-success" style="padding: 10px 18px;" onclick="checkout(false)">✅ حفظ الفاتورة</button>
-                    <button class="btn btn-primary" style="padding: 10px 18px;" onclick="checkout(true)">🖨 حفظ وطباعة</button>
-                </div>
-            </div>
-        </div>
-    </div>
+<div id="t3" class="tc card hid">
+<div class="gf" style="margin-bottom:10px"><input id="eNm" placeholder="اسم العامل"><input type="number" id="eSl" placeholder="الراتب"><button class="btn bp" onclick="addE()">إضافة</button></div>
+<div class="gf" style="margin-bottom:10px"><select id="aSel"></select><input type="number" id="aAm" placeholder="السلفة"><button class="btn bw" onclick="addA()">تسجيل سلفة</button></div>
+<table><thead><tr><th>العامل</th><th>الراتب</th><th>السلف</th><th>الباقي</th></tr></thead><tbody id="tEmp"></tbody></table>
+</div>
 
-    <div id="adminView" class="container hidden">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('inventoryTab', this)">📦 المخزون والأسعار</button>
-            <button class="tab-btn" onclick="switchTab('debtsTab', this)">📒 ديون الزبائن</button>
-            <button class="tab-btn" onclick="switchTab('employeesTab', this)">👷 العمال والسلف</button>
-            <button class="tab-btn" onclick="switchTab('suppliersTab', this)">🚚 الموردين</button>
-            <button class="tab-btn" onclick="switchTab('reportsTab', this)">📊 الأرباح والفواتير</button>
-        </div>
+<div id="t4" class="tc card hid">
+<div class="gf" style="margin-bottom:10px"><input id="sNm" placeholder="المورد"><input type="number" id="sTt" placeholder="الإجمالي"><input type="number" id="sPd" placeholder="المدفوع"><button class="btn bs" onclick="addS()">حفظ</button></div>
+<table><thead><tr><th>المورد</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr></thead><tbody id="tSup"></tbody></table>
+</div>
 
-        <div id="inventoryTab" class="tab-content">
-            <div class="card">
-                <div class="card-header"><h3>➕ تعريف مادة جديدة في المحل</h3></div>
-                <div class="grid-form">
-                    <div>
-                        <label>رقم الباركود (اختياري):</label>
-                        <input type="text" id="prodBarcode" placeholder="امسح الباركود...">
-                    </div>
-                    <div>
-                        <label>اسم المادة:</label>
-                        <input type="text" id="prodName" placeholder="مثال: سكر / شاي / رز">
-                    </div>
-                    <div>
-                        <label>نوع البيع:</label>
-                        <select id="prodUnitType">
-                            <option value="piece">بالقطعة (عدد)</option>
-                            <option value="weight">بالوزن (كيلو / غرام)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>سعر التكلفة:</label>
-                        <input type="number" id="prodCost" placeholder="0">
-                    </div>
-                    <div>
-                        <label>سعر المبيع:</label>
-                        <input type="number" id="prodPrice" placeholder="0">
-                    </div>
-                    <div>
-                        <label>الكمية المتوفرة:</label>
-                        <input type="number" id="prodStock" step="any" placeholder="0">
-                    </div>
-                    <div>
-                        <button class="btn btn-success" style="width: 100%; height: 40px;" onclick="saveProduct()">💾 حفظ المادة</button>
-                    </div>
-                </div>
-            </div>
+<div id="t5" class="tc card hid">
+<div class="g3"><div class="dc"><small>المبيعات</small><div class="am" id="rSl">0</div></div><div class="dc"><small>الأرباح</small><div class="am" id="rPr">0</div></div><div class="dc w"><small>الديون</small><div class="am" id="rDb">0</div></div></div>
+<table><thead><tr><th>#</th><th>التاريخ</th><th>الطريقة</th><th>الإجمالي</th></tr></thead><tbody id="tInvs"></tbody></table>
+</div>
+</div>
 
-            <div class="card">
-                <div class="card-header"><h3>📦 جرد المواد المتوفرة بالمحل</h3></div>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>الباركود</th>
-                                <th>المادة</th>
-                                <th>نوع البيع</th>
-                                <th>التكلفة</th>
-                                <th>المبيع</th>
-                                <th>الكمية الباقية</th>
-                                <th>حذف</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inventoryTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<div id="vSup" class="c hid">
+<div class="card">
+<div class="ch"><strong>👑 لوحة الإدارة العامة (ADMIN2026)</strong><span id="fbSt">🟢 متصل</span></div>
+<div class="gf" style="margin-bottom:15px">
+<input id="nNm" placeholder="اسم المحل">
+<input id="nCd" placeholder="كود المحل">
+<input type="date" id="nEx">
+<button class="btn bs" onclick="addSt()">➕ تفعيل محل</button>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>المحل</th><th>الكود</th><th>الانتهاء</th><th>الحالة</th><th>تحكم</th></tr></thead><tbody id="tSts"></tbody></table></div>
+</div>
+</div>
 
-        <div id="debtsTab" class="tab-content hidden">
-            <div class="card">
-                <div class="card-header"><h3>📒 سجل ديون الزبائن وتسديد الدفعات</h3></div>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>اسم الزبون</th>
-                                <th>مجموع الدين</th>
-                                <th>تسديد دفعة</th>
-                            </tr>
-                        </thead>
-                        <tbody id="debtsTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<div id="pa" class="hid"></div>
 
-        <div id="employeesTab" class="tab-content hidden">
-            <div class="card">
-                <div class="card-header"><h3>👷 إضافة موظف / تسجيل سلفة</h3></div>
-                <div class="grid-form">
-                    <input type="text" id="empName" placeholder="اسم الموظف">
-                    <input type="number" id="empSalary" placeholder="الراتب الأساسي">
-                    <button class="btn btn-primary" onclick="addEmployee()">➕ إضافة موظف</button>
-                </div>
-                <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
-                <div class="grid-form">
-                    <select id="advEmpSelect"></select>
-                    <input type="number" id="advAmount" placeholder="مبلغ السلفة">
-                    <button class="btn btn-warning" onclick="addAdvance()">💸 تسجيل سلفة</button>
-                </div>
-            </div>
-            <div class="card">
-                <table>
-                    <thead><tr><th>الموظف</th><th>الراتب الأساسي</th><th>مجموع السلف</th><th>الباقي من الراتب</th></tr></thead>
-                    <tbody id="employeesTableBody"></tbody>
-                </table>
-            </div>
-        </div>
+<script>
+const FB = "https://firebaseio.com";
+let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0};
 
-        <div id="suppliersTab" class="tab-content hidden">
-            <div class="card">
-                <div class="card-header"><h3>🚚 تسجيل فاتورة مورد (بضاعة واردة)</h3></div>
-                <div class="grid-form">
-                    <input type="text" id="supName" placeholder="اسم المورد / الشركة">
-                    <input type="number" id="supTotal" placeholder="إجمالي الفاتورة">
-                    <input type="number" id="supPaid" placeholder="المبلغ المدفوع">
-                    <button class="btn btn-success" onclick="addSupplier()">💾 حفظ الفاتورة</button>
-                </div>
-            </div>
-            <div class="card">
-                <table>
-                    <thead><tr><th>المورد</th><th>إجمالي الفاتورة</th><th>المدفوع</th><th>الباقي للمورد</th></tr></thead>
-                    <tbody id="suppliersTableBody"></tbody>
-                </table>
-            </div>
-        </div>
+setInterval(()=>{
+const n=new Date(),ds=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+document.getElementById('clk').innerText=`📅 ${ds[n.getDay()]} ${n.toLocaleDateString('ar-SY')} ⏰ ${n.toLocaleTimeString('ar-SY')}`;
+},1000);
 
-        <div id="reportsTab" class="tab-content hidden">
-            <div class="daily-drawer-grid">
-                <div class="drawer-card"><div><h4>إجمالي المبيعات العام</h4><div class="amount" id="repTotalSales">0 ل.س</div></div></div>
-                <div class="drawer-card"><div><h4>صافي الربح التقديري</h4><div class="amount" id="repNetProfit">0 ل.س</div></div></div>
-                <div class="drawer-card debt"><div><h4>إجمالي الديون بالسوق</h4><div class="amount" id="repTotalDebts">0 ل.س</div></div></div>
-            </div>
-            <div class="card">
-                <div class="card-header"><h3>🧾 سجل الفواتير الصادرة</h3></div>
-                <table>
-                    <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>الطريقة</th><th>الإجمالي</th></tr></thead>
-                    <tbody id="invoicesTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+async function login(){
+const c=document.getElementById('inCode').value.trim(),er=document.getElementById('err');
+if(!c)return er.innerText="أدخل الكود!";
+if(c==="ADMIN2026"){
+document.getElementById('scLogin').classList.add('hid');
+document.getElementById('hd').classList.remove('hid');
+document.getElementById('vSup').classList.remove('hid');
+loadSts();return;
+}
+er.innerText="جاري التحقق...";
+try{
+const r=await fetch(`${FB}/stores/${c}.json`),s=await r.json();
+if(!s)return er.innerText="❌ كود غير صحيح!";
+if(s.status==="stopped"){document.getElementById('scLogin').classList.add('hid');document.getElementById('scStop').classList.remove('hid');return;}
+cur=s;const sv=localStorage.getItem('mz_'+c);if(sv)db=JSON.parse(sv);
+document.getElementById('scLogin').classList.add('hid');
+document.getElementById('hd').classList.remove('hid');
+document.getElementById('stTitle').innerText=s.name;
+document.getElementById('bAdm').classList.remove('hid');
+openPos();render();
+setInterval(async()=>{
+try{const x=await fetch(`${FB}/stores/${cur.code}/status.json`);if(await x.json()==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}}catch(e){}
+},5000);
+}catch(e){er.innerText="⚠️ خطأ بالاتصال بالسحابة";}
+}
 
-    <div id="superAdminView" class="container hidden">
-        <div class="card" style="border: 2px solid var(--primary);">
-            <div class="card-header">
-      
+async function addSt(){
+const name=document.getElementById('nNm').value.trim(),code=document.getElementById('nCd').value.trim(),expiry=document.getElementById('nEx').value||"مفتوح";
+if(!name||!code)return alert("أدخل الاسم والكود");
+await fetch(`${FB}/stores/${code}.json`,{method:'PUT',body:JSON.stringify({name,code,expiry,status:'active'})});
+document.getElementById('nNm').value="";document.getElementById('nCd').value="";loadSts();
+}
+
+async function loadSts(){
+const r=await fetch(`${FB}/stores.json`),sts=await r.json(),tb=document.getElementById('tSts');tb.innerHTML="";
+if(!sts)return;
+Object.values(sts).forEach(s=>{
+const st=s.status==="stopped";
+tb.innerHTML+=`<tr><td>${s.name}</td><td>${s.code}</td><td>${s.expiry}</td><td>${st?'⛔ متوقف':'✅ نشط'}</td><td><button class="btn ${st?'bs':'bd'}" onclick="togSt('${s.code}','${st?'active':'stopped'}')">${st?'تشغيل':'إيقاف فوري'}</button></td></tr>`;
+});
+}
+
+async function togSt(c,st){await fetch(`${FB}/stores/${c}/status.json`,{method:'PUT',body:JSON.stringify(st)});loadSts();}
+
+function save(){localStorage.setItem('mz_'+cur.code,JSON.stringify(db));render();}
+function openPos(){document.getElementById('vAdm').classList.add('hid');document.getElementById('vPos').classList.remove('hid');document.getElementById('bPos').classList.add('hid');document.getElementById('bAdm').classList.remove('hid');document.getElementById('bcIn').focus();}
+function openAdm(){if(prompt("رمز الإدارة (1234):")!=="1234")return alert("خطأ");document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.remove('hid');document.getElementById('bAdm').classList.add('hid');document.getElementById('bPos').classList.remove('hid');}
+function tab(id,b){document.querySelectorAll('.tc').forEach(x=>x.classList.add('hid'));document.querySelectorAll('.tb').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.remove('hid');b.classList.add('act');}
+
+document.getElementById('bcIn').addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();addCart();}});
+
+function addCart(){
+const q=document.getElementById('bcIn').value.trim();let qty=parseFloat(document.getElementById('qIn').value)||1;
+if(!q)return;
+const p=db.p.find(x=>x.bc===q||x.nm===q);
+if(!p){alert("المادة غير موجودة!");document.getElementById('bcIn').value="";return;}
+if(p.ut==='weight'&&qty===1){const w=prompt(`وزن (${p.nm}) بالكيلو (مثال 0.5):`,"1");if(w===null)return;qty=parseFloat(w)||1;}
+const ex=cart.find(x=>x.id===p.id);
+if(ex)ex.qty=+(ex.qty+qty).toFixed(3);else cart.push({id:p.id,nm:p.nm,ut:p.ut,pr:p.pr,cs:p.cs,qty});
+document.getElementById('bcIn').value="";document.getElementById('qIn').value="1";document.getElementById('bcIn').focus();rCart();
+}
+
+function rCart(){
+const tb=document.getElementById('tPos');tb.innerHTML="";let tot=0;
+for(let i=0;i<15;i++){
+const x=cart[i];
+if(x){const rt=Math.round(x.pr*x.qty);tot+=rt;tb.innerHTML+=`<tr><td>${i+1}</td><td>${x.nm}</td><td>${x.qty} ${x.ut==='weight'?'كغ':'قطعة'}</td><td>${x.pr}</td><td>${rt}</td><td><button class="btn bd" style="padding:1px 5px" onclick="cart.splice(${i},1);rCart()">X</button></td></tr>`;}
+else tb.innerHTML+=`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
+}
+document.getElementById('cTot').innerText=tot.toLocaleString();
+}
+
+function pay(prn){
+if(!cart.length)return alert("الفاتورة فارغة");
+const m=document.getElementById('pMeth').value,cn=document.getElementById('cName').value.trim();
+if(m==='debt'&&!cn)return alert("اكتب اسم الزبون!");
+let tot=0,prf=0;
+cart.forEach(x=>{const rt=Math.round(x.pr*x.qty);tot+=rt;prf+=Math.round((x.pr-x.cs)*x.qty);const p=db.p.find(y=>y.id===x.id);if(p)p.st=+(p.st-x.qty).toFixed(3);});
+if(m==='cash')db.dc+=tot;else{db.dd+=tot;db.d[cn]=(db.d[cn]||0)+tot;}
+const inv={id:Date.now().toString().slice(-5),dt:new Date().toLocaleString('ar-SY'),m:m==='cash'?'نقدي':`دين (${cn})`,tot,prf,it:[...cart]};
+db.i.unshift(inv);save();
+if(prn){document.getElementById('pa').innerHTML=`<div style="text-align:center"><h3>${cur.name}</h3><p>#${inv.id} | ${inv.dt}</p><table border="1" style="width:100%">${inv.it.map(x=>`<tr><td>${x.nm}</td><td>${x.qty}</td><td>${Math.round(x.pr*x.qty)}</td></tr>`).join('')}</table><h3>الإجمالي: ${inv.tot}</h3></div>`;window.print();}
+cart=[];document.getElementById('cName').value="";rCart();
+}
+
+function rstDay(){if(confirm("تصفير الكاش وديون اليوم؟")){db.dc=0;db.dd=0;save();}}
+
+function addP(){
+const bc=document.getElementById('pBc').value.trim()||String(Math.floor(100000+Math.random()*900000)),nm=document.getElementById('pNm').value.trim(),ut=document.getElementById('pUt').value,cs=+document.getElementById('pCs').value||0,pr=+document.getElementById('pPr').value||0,st=+document.getElementById('pSt').value||0;
+if(!nm||!pr)return alert("أدخل الاسم والسعر");
+db.p.push({id:Date.now(),bc,nm,ut,cs,pr,st});
+['pBc','pNm','pCs','pPr','pSt'].forEach(id=>document.getElementById(id).value="");save();
+}
+
+function addE(){const nm=document.getElementById('eNm').value.trim(),sl=+document.getElementById('eSl').value||0;if(nm){db.e.push({nm,sl,av:0});document.getElementById('eNm').value="";document.getElementById('eSl').value="";save();}}
+function addA(){const i=document.getElementById('aSel').value,a=+document.getElementById('aAm').value||0;if(i!==""&&a){db.e[i].av+=a;document.getElementById('aAm').value="";save();}}
+function addS(){const nm=document.getElementById('sNm').value.trim(),tt=+document.getElementById('sTt').value||0,pd=+document.getElementById('sPd').value||0;if(nm){db.s.push({nm,tt,pd});['sNm','sTt','sPd'].forEach(id=>document.getElementById(id).value="");save();}}
+
+function render(){
+document.getElementById('dCash').innerText=db.dc.toLocaleString()+" ل.س";
+document.getElementById('dDebt').innerText=db.dd.toLocaleString()+" ل.س";
+const pl=document.getElementById('pList'),ti=document.getElementById('tInv');pl.innerHTML="";ti.innerHTML="";
+db.p.forEach(p=>{pl.innerHTML+=`<option value="${p.bc}">${p.nm}</option><option value="${p.nm}">${p.bc}</option>`;ti.innerHTML+=`<tr><td>${p.bc}</td><td>${p.nm}</td><td>${p.ut==='weight'?'وزن':'قطعة'}</td><td>${p.cs}</td><td>${p.pr}</td><td>${p.st}</td><td><button class="btn bd" onclick="db.p=db.p.filter(x=>x.id!==${p.id});save()">X</button></td></tr>`;});
+const td=document.getElementById('tDbt'),cl=document.getElementById('cList');td.innerHTML="";cl.innerHTML="";let tds=0;
+Object.entries(db.d).forEach(([c,a])=>{tds+=a;cl.innerHTML+=`<option value="${c}">`;td.innerHTML+=`<tr><td>${c}</td><td>${a.toLocaleString()}</td><td><button class="btn bs" onclick="const v=+prompt('المبلغ:');if(v>0){db.d['${c}']=Math.max(0,db.d['${c}']-v);if(!db.d['${c}'])delete db.d['${c}'];save();}">تسديد</button></td></tr>`;});
+const te=document.getElementById('tEmp'),as=document.getElementById('aSel');te.innerHTML="";as.innerHTML="";
+db.e.forEach((e,i)=>{as.innerHTML+=`<option value="${i}">${e.nm}</option>`;te.innerHTML+=`<tr><td>${e.nm}</td><td>${e.sl}</td><td>${e.av}</td><td>${e.sl-e.av}</td></tr>`;});
+document.getElementById('tSup').innerHTML=db.s.map(s=>`<tr><td>${s.nm}</td><td>${s.tt}</td><td>${s.pd}</td><td>${s.tt-s.pd}</td></tr>`).join('');
+let ts=0,tp=0;
+document.getElementById('tInvs').innerHTML=db.i.map(i=>{ts+=i.tot;tp+=i.prf;return `<tr><td>#${i.id}</td><td>${i.dt}</td><td>${i.m}</td><td>${i.tot.toLocaleString()}</td></tr>`;}).join('');
+document.getElementById('rSl').innerText=ts.toLocaleString()+" ل.س";
+document.getElementById('rPr').innerText=tp.toLocaleString()+" ل.س";
+document.getElementById('rDb').innerText=tds.toLocaleString()+" ل.س";
+rCart();
+}
+</script>
+</body>
+</html>
+
