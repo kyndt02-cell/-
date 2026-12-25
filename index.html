@@ -125,7 +125,7 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 
 <div id="vSup" class="c hid">
 <div class="card">
-<div class="ch"><strong>👑 لوحة الإدارة العامة (ADMIN2026)</strong><span id="fbSt">🟢 متصل</span></div>
+<div class="ch"><strong>👑 لوحة الإدارة العامة (ADMIN2026)</strong><span id="fbSt">🟢 متصل (بدون VPN)</span></div>
 <div class="gf" style="margin-bottom:15px">
 <input id="nNm" placeholder="اسم المحل">
 <input id="nCd" placeholder="كود المحل">
@@ -139,13 +139,30 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 <div id="pa" class="hid"></div>
 
 <script>
-const FB = "https://markit-z-default-rtdb.firebaseio.com";
+const BIN_ID = "6b2ed18827a63f3294da4110";
+const API_KEY = "$2a$10$Zw50a2CR88W2JUYg2xKU9.gtAOGNjLDUbsXGTce.jGL5yIz/qoARO";
+const API_URL = `https://jsonbin.io{BIN_ID}`;
+
 let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0};
 
 setInterval(()=>{
 const n=new Date(),ds=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 document.getElementById('clk').innerText=`📅 ${ds[n.getDay()]} ${n.toLocaleDateString('ar-SY')} ⏰ ${n.toLocaleTimeString('ar-SY')}`;
 },1000);
+
+async function getCloud(){
+const r = await fetch(API_URL + "/latest", {headers:{"X-Master-Key":API_KEY}});
+const j = await r.json();
+return j.record.stores || {};
+}
+
+async function setCloud(stores){
+await fetch(API_URL, {
+method: 'PUT',
+headers: {"Content-Type":"application/json","X-Master-Key":API_KEY},
+body: JSON.stringify({stores})
+});
+}
 
 async function login(){
 const c=document.getElementById('inCode').value.trim(),er=document.getElementById('err');
@@ -158,7 +175,8 @@ loadSts();return;
 }
 er.innerText="جاري التحقق...";
 try{
-const r=await fetch(`${FB}/stores/${c}.json`),s=await r.json();
+const sts = await getCloud();
+const s = sts[c];
 if(!s)return er.innerText="❌ كود غير صحيح!";
 if(s.status==="stopped"){document.getElementById('scLogin').classList.add('hid');document.getElementById('scStop').classList.remove('hid');return;}
 cur=s;const sv=localStorage.getItem('mz_'+c);if(sv)db=JSON.parse(sv);
@@ -168,28 +186,40 @@ document.getElementById('stTitle').innerText=s.name;
 document.getElementById('bAdm').classList.remove('hid');
 openPos();render();
 setInterval(async()=>{
-try{const x=await fetch(`${FB}/stores/${cur.code}/status.json`);if(await x.json()==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}}catch(e){}
-},5000);
+try{const x=await getCloud();if(x[cur.code]&&x[cur.code].status==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}}catch(e){}
+},8000);
 }catch(e){er.innerText="⚠️ خطأ بالاتصال بالسحابة";}
 }
 
 async function addSt(){
 const name=document.getElementById('nNm').value.trim(),code=document.getElementById('nCd').value.trim(),expiry=document.getElementById('nEx').value||"مفتوح";
 if(!name||!code)return alert("أدخل الاسم والكود");
-await fetch(`${FB}/stores/${code}.json`,{method:'PUT',body:JSON.stringify({name,code,expiry,status:'active'})});
-document.getElementById('nNm').value="";document.getElementById('nCd').value="";loadSts();
+document.getElementById('fbSt').innerText="⏳ جاري الحفظ...";
+const sts = await getCloud();
+sts[code] = {name,code,expiry,status:'active'};
+await setCloud(sts);
+document.getElementById('nNm').value="";document.getElementById('nCd').value="";
+loadSts();
 }
 
 async function loadSts(){
-const r=await fetch(`${FB}/stores.json`),sts=await r.json(),tb=document.getElementById('tSts');tb.innerHTML="";
-if(!sts)return;
+try{
+const sts=await getCloud(),tb=document.getElementById('tSts');tb.innerHTML="";
+document.getElementById('fbSt').innerText="🟢 متصل (بدون VPN)";
 Object.values(sts).forEach(s=>{
 const st=s.status==="stopped";
 tb.innerHTML+=`<tr><td>${s.name}</td><td>${s.code}</td><td>${s.expiry}</td><td>${st?'⛔ متوقف':'✅ نشط'}</td><td><button class="btn ${st?'bs':'bd'}" onclick="togSt('${s.code}','${st?'active':'stopped'}')">${st?'تشغيل':'إيقاف فوري'}</button></td></tr>`;
 });
+}catch(e){document.getElementById('fbSt').innerText="❌ خطأ اتصال";}
 }
 
-async function togSt(c,st){await fetch(`${FB}/stores/${c}/status.json`,{method:'PUT',body:JSON.stringify(st)});loadSts();}
+async function togSt(c,st){
+document.getElementById('fbSt').innerText="⏳ جاري التحديث...";
+const sts = await getCloud();
+if(sts[c]) sts[c].status = st;
+await setCloud(sts);
+loadSts();
+}
 
 function save(){localStorage.setItem('mz_'+cur.code,JSON.stringify(db));render();}
 function openPos(){document.getElementById('vAdm').classList.add('hid');document.getElementById('vPos').classList.remove('hid');document.getElementById('bPos').classList.add('hid');document.getElementById('bAdm').classList.remove('hid');document.getElementById('bcIn').focus();}
@@ -265,4 +295,3 @@ rCart();
 </script>
 </body>
 </html>
-
