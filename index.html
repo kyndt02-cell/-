@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Markit-Z</title>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{--p:#1e3a8a;--pl:#3b82f6;--s:#10b981;--w:#f59e0b;--d:#ef4444;--dk:#0f172a;--bg:#f1f5f9}
 *{box-sizing:border-box;font-family:'Cairo',sans-serif;margin:0;padding:0}
@@ -141,7 +140,8 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 <script>
 const BIN_ID = "6b2ed18827a63f3294da4110";
 const API_KEY = "$2a$10$Zw50a2CR88W2JUYg2xKU9.gtAOGNjLDUbsXGTce.jGL5yIz/qoARO";
-const API_URL = `https://jsonbin.io{BIN_ID}`;
+const API_URL = "https://jsonbin.io" + BIN_ID;
+  
 
 let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0};
 
