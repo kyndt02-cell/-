@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Markit-Z</title>
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--p:#1e3a8a;--pl:#3b82f6;--s:#10b981;--w:#f59e0b;--d:#ef4444;--dk:#0f172a;--bg:#f1f5f9}
-*{box-sizing:border-box;font-family:'Cairo',sans-serif;margin:0;padding:0}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
 body{background:var(--bg);color:var(--dk);font-size:14px}
 .ov{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e3a8a);display:flex;align-items:center;justify-content:center;z-index:999;padding:15px}
 .box{background:#fff;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center}
@@ -40,9 +41,10 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 <div id="scStop" class="ov hid" style="background:#7f1d1d"><div class="box" style="background:#991b1b;color:#fff;border:2px solid #f87171"><h1>⛔</h1><h2>تم إيقاف اشتراك المحل</h2><p style="margin:10px 0">يرجى التواصل مع الإدارة لتفعيل الاشتراك.</p><button class="btn bdk" onclick="location.reload()">خروج</button></div></div>
 
 <header id="hd" class="hid">
-<div><strong id="stTitle">Markit-Z</strong></div>
+<div><strong id="stTitle">Markit-Z</strong> <small id="syncSt" style="opacity:.85;font-size:11px"></small></div>
 <div class="dt" id="clk"></div>
-<div style="display:flex;gap:6px">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button id="bSync" class="btn bp hid" onclick="pullFromCloud()">🔄 تحديث البيانات</button>
 <button id="bAdm" class="btn bw hid" onclick="openAdm()">⚙ الإدارة</button>
 <button id="bPos" class="btn bs hid" onclick="openPos()">🛒 الكاشير</button>
 <button class="btn bd" onclick="location.reload()">خروج</button>
@@ -86,7 +88,7 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 <button class="tb" onclick="tab('t2',this)">📒 الديون</button>
 <button class="tb" onclick="tab('t3',this)">👷 العمال</button>
 <button class="tb" onclick="tab('t4',this)">🚚 الموردين</button>
-<button class="tb" onclick="tab('t5',this)">📊 التقارير</button>
+<button class="tb" onclick="tab('t5',this)">📊 التقارير والأمان</button>
 </div>
 
 <div id="t1" class="tc card">
@@ -117,6 +119,14 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 </div>
 
 <div id="t5" class="tc card hid">
+<div class="ch">
+<strong>🛡 النسخ الاحتياطي ومزامنة السحابة</strong>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn bs" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button>
+<button class="btn bw" onclick="document.getElementById('bkFile').click()">📂 استعادة نسخة</button>
+<input type="file" id="bkFile" accept=".json" class="hid" onchange="importBackup(event)">
+</div>
+</div>
 <div class="g3"><div class="dc"><small>المبيعات</small><div class="am" id="rSl">0</div></div><div class="dc"><small>الأرباح</small><div class="am" id="rPr">0</div></div><div class="dc w"><small>الديون</small><div class="am" id="rDb">0</div></div></div>
 <table><thead><tr><th>#</th><th>التاريخ</th><th>الطريقة</th><th>الإجمالي</th></tr></thead><tbody id="tInvs"></tbody></table>
 </div>
@@ -124,7 +134,7 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 
 <div id="vSup" class="c hid">
 <div class="card">
-<div class="ch"><strong>👑 لوحة الإدارة العامة (ADMIN2026)</strong><span id="fbSt">🟢 متصل (بدون VPN)</span></div>
+<div class="ch"><strong>👑 لوحة الإدارة العامة</strong><span id="fbSt">🟢 متصل (بدون VPN)</span></div>
 <div class="gf" style="margin-bottom:15px">
 <input id="nNm" placeholder="اسم المحل">
 <input id="nCd" placeholder="كود المحل">
@@ -139,11 +149,12 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 
 <script>
 const BIN_ID = "6b2ed18827a63f3294da4110";
-const API_KEY = "$2a$10$Zw50a2CR88W2JUYg2xKU9.gtAOGNjLDUbsXGTce.jGL5yIz/qoARO"
+const API_KEY = "$2a$10$Zw50a2CR88W2JUYg2xKU9.gtAOGNjLDUbsXGTce.jGL5yIz/qoARO";
 const API_URL = ["https:/", "api.jsonbin.io", "v3", "b", BIN_ID].join("/");
-  
 
-let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0};
+let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,ts:0};
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 setInterval(()=>{
 const n=new Date(),ds=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -164,6 +175,34 @@ body: JSON.stringify({stores})
 });
 }
 
+async function syncToCloud(){
+if(!cur) return;
+try{
+document.getElementById('syncSt').innerText = "⏳ مزامنة...";
+const sts = await getCloud();
+if(sts[cur.code]){
+sts[cur.code].storeData = db;
+await setCloud(sts);
+document.getElementById('syncSt').innerText = "☁️ متزامن";
+}
+}catch(e){ document.getElementById('syncSt').innerText = "📴 محلي (بدون نت)"; }
+}
+
+async function pullFromCloud(){
+if(!cur) return;
+try{
+document.getElementById('syncSt').innerText = "⏳ جلب البيانات...";
+const sts = await getCloud();
+const s = sts[cur.code];
+if(s && s.storeData && (s.storeData.ts || 0) >= (db.ts || 0)){
+db = s.storeData;
+localStorage.setItem('mz_'+cur.code, JSON.stringify(db));
+render();
+}
+document.getElementById('syncSt').innerText = "☁️ محدث";
+}catch(e){ document.getElementById('syncSt').innerText = "📴 بدون نت"; }
+}
+
 async function login(){
 const c=document.getElementById('inCode').value.trim(),er=document.getElementById('err');
 if(!c)return er.innerText="أدخل الكود!";
@@ -173,22 +212,48 @@ document.getElementById('hd').classList.remove('hid');
 document.getElementById('vSup').classList.remove('hid');
 loadSts();return;
 }
-er.innerText="جاري التحقق...";
+er.innerText="جاري الدخول...";
+const sv=localStorage.getItem('mz_'+c);
+if(sv) db=JSON.parse(sv);
 try{
 const sts = await getCloud();
 const s = sts[c];
 if(!s)return er.innerText="❌ كود غير صحيح!";
 if(s.status==="stopped"){document.getElementById('scLogin').classList.add('hid');document.getElementById('scStop').classList.remove('hid');return;}
-cur=s;const sv=localStorage.getItem('mz_'+c);if(sv)db=JSON.parse(sv);
+cur=s;
+localStorage.setItem('mz_meta_'+c, JSON.stringify(s));
+if(s.storeData && (s.storeData.ts || 0) > (db.ts || 0)){
+db = s.storeData;
+localStorage.setItem('mz_'+c, JSON.stringify(db));
+}
+startApp(s);
+}catch(e){
+const cachedMeta = localStorage.getItem('mz_meta_'+c);
+if(cachedMeta){
+cur = JSON.parse(cachedMeta);
+if(cur.status==="stopped"){document.getElementById('scLogin').classList.add('hid');document.getElementById('scStop').classList.remove('hid');return;}
+startApp(cur);
+document.getElementById('syncSt').innerText = "📴 وضع أوفلاين";
+} else er.innerText="⚠️ لا يوجد إنترنت لتفعيل الكود لأول مرة";
+}
+}
+
+function startApp(s){
 document.getElementById('scLogin').classList.add('hid');
 document.getElementById('hd').classList.remove('hid');
 document.getElementById('stTitle').innerText=s.name;
 document.getElementById('bAdm').classList.remove('hid');
+document.getElementById('bSync').classList.remove('hid');
 openPos();render();
 setInterval(async()=>{
-try{const x=await getCloud();if(x[cur.code]&&x[cur.code].status==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}}catch(e){}
-},8000);
-}catch(e){er.innerText="⚠️ خطأ بالاتصال بالسحابة";}
+try{
+const x=await getCloud();
+if(x[cur.code]){
+localStorage.setItem('mz_meta_'+cur.code, JSON.stringify(x[cur.code]));
+if(x[cur.code].status==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}
+}
+}catch(e){}
+},10000);
 }
 
 async function addSt(){
@@ -196,7 +261,7 @@ const name=document.getElementById('nNm').value.trim(),code=document.getElementB
 if(!name||!code)return alert("أدخل الاسم والكود");
 document.getElementById('fbSt').innerText="⏳ جاري الحفظ...";
 const sts = await getCloud();
-sts[code] = {name,code,expiry,status:'active'};
+sts[code] = {name,code,expiry,status:'active',storeData:sts[code]?.storeData||null};
 await setCloud(sts);
 document.getElementById('nNm').value="";document.getElementById('nCd').value="";
 loadSts();
@@ -221,10 +286,41 @@ await setCloud(sts);
 loadSts();
 }
 
-function save(){localStorage.setItem('mz_'+cur.code,JSON.stringify(db));render();}
+function save(){
+db.ts = Date.now();
+localStorage.setItem('mz_'+cur.code,JSON.stringify(db));
+render();
+syncToCloud();
+}
+
 function openPos(){document.getElementById('vAdm').classList.add('hid');document.getElementById('vPos').classList.remove('hid');document.getElementById('bPos').classList.add('hid');document.getElementById('bAdm').classList.remove('hid');document.getElementById('bcIn').focus();}
 function openAdm(){if(prompt("رمز الإدارة (1234):")!=="1234")return alert("خطأ");document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.remove('hid');document.getElementById('bAdm').classList.add('hid');document.getElementById('bPos').classList.remove('hid');}
 function tab(id,b){document.querySelectorAll('.tc').forEach(x=>x.classList.add('hid'));document.querySelectorAll('.tb').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.remove('hid');b.classList.add('act');}
+
+function exportBackup(){
+const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+const a = document.createElement('a');
+a.setAttribute("href", dataStr);
+a.setAttribute("download", `MarkitZ_Backup_${cur.code}_${new Date().toISOString().slice(0,10)}.json`);
+document.body.appendChild(a); a.click(); a.remove();
+alert("✅ تم حفظ ملف النسخة الاحتياطية في مجلد التنزيلات!");
+}
+
+function importBackup(e){
+const file = e.target.files[0];
+if(!file) return;
+const reader = new FileReader();
+reader.onload = function(ev){
+try{
+const imported = JSON.parse(ev.target.result);
+if(imported && imported.p){
+db = imported; save();
+alert("✅ تم استعادة جميع بيانات المحل بنجاح!");
+} else alert("❌ ملف غير صالح!");
+}catch(err){ alert("❌ خطأ في قراءة الملف!"); }
+};
+reader.readAsText(file);
+}
 
 document.getElementById('bcIn').addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();addCart();}});
 
@@ -272,26 +368,4 @@ db.p.push({id:Date.now(),bc,nm,ut,cs,pr,st});
 }
 
 function addE(){const nm=document.getElementById('eNm').value.trim(),sl=+document.getElementById('eSl').value||0;if(nm){db.e.push({nm,sl,av:0});document.getElementById('eNm').value="";document.getElementById('eSl').value="";save();}}
-function addA(){const i=document.getElementById('aSel').value,a=+document.getElementById('aAm').value||0;if(i!==""&&a){db.e[i].av+=a;document.getElementById('aAm').value="";save();}}
-function addS(){const nm=document.getElementById('sNm').value.trim(),tt=+document.getElementById('sTt').value||0,pd=+document.getElementById('sPd').value||0;if(nm){db.s.push({nm,tt,pd});['sNm','sTt','sPd'].forEach(id=>document.getElementById(id).value="");save();}}
-
-function render(){
-document.getElementById('dCash').innerText=db.dc.toLocaleString()+" ل.س";
-document.getElementById('dDebt').innerText=db.dd.toLocaleString()+" ل.س";
-const pl=document.getElementById('pList'),ti=document.getElementById('tInv');pl.innerHTML="";ti.innerHTML="";
-db.p.forEach(p=>{pl.innerHTML+=`<option value="${p.bc}">${p.nm}</option><option value="${p.nm}">${p.bc}</option>`;ti.innerHTML+=`<tr><td>${p.bc}</td><td>${p.nm}</td><td>${p.ut==='weight'?'وزن':'قطعة'}</td><td>${p.cs}</td><td>${p.pr}</td><td>${p.st}</td><td><button class="btn bd" onclick="db.p=db.p.filter(x=>x.id!==${p.id});save()">X</button></td></tr>`;});
-const td=document.getElementById('tDbt'),cl=document.getElementById('cList');td.innerHTML="";cl.innerHTML="";let tds=0;
-Object.entries(db.d).forEach(([c,a])=>{tds+=a;cl.innerHTML+=`<option value="${c}">`;td.innerHTML+=`<tr><td>${c}</td><td>${a.toLocaleString()}</td><td><button class="btn bs" onclick="const v=+prompt('المبلغ:');if(v>0){db.d['${c}']=Math.max(0,db.d['${c}']-v);if(!db.d['${c}'])delete db.d['${c}'];save();}">تسديد</button></td></tr>`;});
-const te=document.getElementById('tEmp'),as=document.getElementById('aSel');te.innerHTML="";as.innerHTML="";
-db.e.forEach((e,i)=>{as.innerHTML+=`<option value="${i}">${e.nm}</option>`;te.innerHTML+=`<tr><td>${e.nm}</td><td>${e.sl}</td><td>${e.av}</td><td>${e.sl-e.av}</td></tr>`;});
-document.getElementById('tSup').innerHTML=db.s.map(s=>`<tr><td>${s.nm}</td><td>${s.tt}</td><td>${s.pd}</td><td>${s.tt-s.pd}</td></tr>`).join('');
-let ts=0,tp=0;
-document.getElementById('tInvs').innerHTML=db.i.map(i=>{ts+=i.tot;tp+=i.prf;return `<tr><td>#${i.id}</td><td>${i.dt}</td><td>${i.m}</td><td>${i.tot.toLocaleString()}</td></tr>`;}).join('');
-document.getElementById('rSl').innerText=ts.toLocaleString()+" ل.س";
-document.getElementById('rPr').innerText=tp.toLocaleString()+" ل.س";
-document.getElementById('rDb').innerText=tds.toLocaleString()+" ل.س";
-rCart();
-}
-</script>
-</body>
-</html>
+function addA(){const i=document.getElementById('aSel').v
