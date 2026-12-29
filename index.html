@@ -368,4 +368,27 @@ db.p.push({id:Date.now(),bc,nm,ut,cs,pr,st});
 }
 
 function addE(){const nm=document.getElementById('eNm').value.trim(),sl=+document.getElementById('eSl').value||0;if(nm){db.e.push({nm,sl,av:0});document.getElementById('eNm').value="";document.getElementById('eSl').value="";save();}}
-function addA(){const i=document.getElementById('aSel').v
+function addA(){const i=document.getElementById('aSel').value,a=+document.getElementById('aAm').value||0;if(i!==""&&a){db.e[i].av+=a;document.getElementById('aAm').value="";save();}}
+function addS(){const nm=document.getElementById('sNm').value.trim(),tt=+document.getElementById('sTt').value||0,pd=+document.getElementById('sPd').value||0;if(nm){db.s.push({nm,tt,pd});['sNm','sTt','sPd'].forEach(id=>document.getElementById(id).value="");save();}}
+
+function render(){
+document.getElementById('dCash').innerText=db.dc.toLocaleString()+" ل.س";
+document.getElementById('dDebt').innerText=db.dd.toLocaleString()+" ل.س";
+const pl=document.getElementById('pList'),ti=document.getElementById('tInv');pl.innerHTML="";ti.innerHTML="";
+db.p.forEach(p=>{pl.innerHTML+=`<option value="${p.bc}">${p.nm}</option><option value="${p.nm}">${p.bc}</option>`;ti.innerHTML+=`<tr><td>${p.bc}</td><td>${p.nm}</td><td>${p.ut==='weight'?'وزن':'قطعة'}</td><td>${p.cs}</td><td>${p.pr}</td><td>${p.st}</td><td><button class="btn bd" onclick="db.p=db.p.filter(x=>x.id!==${p.id});save()">X</button></td></tr>`;});
+const td=document.getElementById('tDbt'),cl=document.getElementById('cList');td.innerHTML="";cl.innerHTML="";let tds=0;
+Object.entries(db.d).forEach(([c,a])=>{tds+=a;cl.innerHTML+=`<option value="${c}">`;td.innerHTML+=`<tr><td>${c}</td><td>${a.toLocaleString()}</td><td><button class="btn bs" onclick="const v=+prompt('المبلغ:');if(v>0){db.d['${c}']=Math.max(0,db.d['${c}']-v);if(!db.d['${c}'])delete db.d['${c}'];save();}">تسديد</button></td></tr>`;});
+const te=document.getElementById('tEmp'),as=document.getElementById('aSel');te.innerHTML="";as.innerHTML="";
+db.e.forEach((e,i)=>{as.innerHTML+=`<option value="${i}">${e.nm}</option>`;te.innerHTML+=`<tr><td>${e.nm}</td><td>${e.sl}</td><td>${e.av}</td><td>${e.sl-e.av}</td></tr>`;});
+document.getElementById('tSup').innerHTML=db.s.map(s=>`<tr><td>${s.nm}</td><td>${s.tt}</td><td>${s.pd}</td><td>${s.tt-s.pd}</td></tr>`).join('');
+let ts=0,tp=0;
+document.getElementById('tInvs').innerHTML=db.i.map(i=>{ts+=i.tot;tp+=i.prf;return `<tr><td>#${i.id}</td><td>${i.dt}</td><td>${i.m}</td><td>${i.tot.toLocaleString()}</td></tr>`;}).join('');
+document.getElementById('rSl').innerText=ts.toLocaleString()+" ل.س";
+document.getElementById('rPr').innerText=tp.toLocaleString()+" ل.س";
+document.getElementById('rDb').innerText=tds.toLocaleString()+" ل.س";
+rCart();
+}
+</script>
+</body>
+</html>
+
