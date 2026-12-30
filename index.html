@@ -1,138 +1,237 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Markit-Z</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Markit-Z Cloud POS</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--p:#1e3a8a;--pl:#3b82f6;--s:#10b981;--w:#f59e0b;--d:#ef4444;--dk:#0f172a;--bg:#f1f5f9}
+:root{--p:#0f172a;--b:#1e3a8a;--bl:#3b82f6;--s:#10b981;--w:#f59e0b;--d:#ef4444;--bg:#f1f5f9}
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
-body{background:var(--bg);color:var(--dk);font-size:14px}
+html,body{height:100%;background:var(--bg);color:var(--p);font-size:13px}
 .ov{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e3a8a);display:flex;align-items:center;justify-content:center;z-index:999;padding:15px}
-.box{background:#fff;padding:25px;border-radius:16px;width:100%;max-width:380px;text-align:center}
-.mz{width:60px;height:60px;background:var(--p);color:#fff;font-size:24px;font-weight:800;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
-header{background:var(--p);color:#fff;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.dt{background:rgba(255,255,255,.15);padding:5px 12px;border-radius:8px;font-weight:700;font-size:13px}
-.btn{padding:8px 12px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;color:#fff}
-.bp{background:var(--pl)}.bs{background:var(--s)}.bw{background:var(--w)}.bd{background:var(--d)}.bdk{background:var(--dk)}
-input,select{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
-.c{max-width:1100px;margin:12px auto;padding:0 12px}
-.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
-.dc{background:#fff;padding:12px 15px;border-radius:12px;border-right:5px solid var(--s);box-shadow:0 2px 4px rgba(0,0,0,.05)}
-.dc.w{border-right-color:var(--w)}
-.am{font-size:20px;font-weight:800}
-.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 4px rgba(0,0,0,.05)}
-.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;flex-wrap:wrap;gap:8px}
-.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
-table{width:100%;border-collapse:collapse;text-align:right;font-size:12px}
-th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(--p)}
-.pos td{height:26px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-.tb{background:#fff;border:1px solid #cbd5e1;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap}
-.tb.act{background:var(--p);color:#fff}
+.box{background:#fff;padding:25px;border-radius:18px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.mz{width:64px;height:64px;background:linear-gradient(135deg,#3b82f6,#1e3a8a);color:#fff;font-size:26px;font-weight:900;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.btn{padding:7px 11px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn:active{transform:scale(.97)}
+.bp{background:var(--bl)}.bs{background:var(--s)}.bw{background:var(--w)}.bd{background:var(--d)}.bdk{background:var(--p)}
+input,select{width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff}
 .hid{display:none!important}
+
+/* شاشة الكاشير الثابتة بدون تمرير */
+#appWrap{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{background:var(--p);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;gap:6px}
+.dt{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+
+#vPos{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:8px;gap:8px;max-width:1400px;width:100%;margin:0 auto}
+.posGrid{flex:1;display:grid;grid-template-columns:1fr 310px;gap:10px;overflow:hidden}
+.posMain{display:flex;flex-direction:column;background:#fff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}
+.posTopBar{padding:8px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:grid;grid-template-columns:1fr 75px 85px;gap:6px;flex-shrink:0}
+.tblScroll{flex:1;overflow-y:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:12px}
+th,td{border-bottom:1px solid #e2e8f0;padding:5px 6px}
+th{background:#f1f5f9;color:var(--b);position:sticky;top:0;z-index:2}
+.qCtrl{display:flex;align-items:center;gap:3px}
+.qBtn{width:24px;height:24px;border:none;border-radius:6px;font-weight:900;color:#fff;cursor:pointer;font-size:14px}
+.qInp{width:46px;padding:3px;text-align:center;font-weight:800;font-size:12px}
+
+/* البطاقة الجانبية العصرية ولوحة الدفع الثابتة */
+.posSide{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.brandCard{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;border-radius:14px;padding:12px;position:relative;overflow:hidden;flex-shrink:0}
+.brandRow{display:flex;align-items:center;gap:10px}
+.bLogo{width:42px;height:42px;background:linear-gradient(135deg,#38bdf8,#3b82f6);border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(56,189,248,.4)}
+.miniStats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mBox{background:rgba(255,255,255,.1);padding:6px 8px;border-radius:8px}
+.mBox small{display:block;font-size:10px;opacity:.8}
+.mBox strong{font-size:13px;color:#34d399}
+.mBox.w strong{color:#fbbf24}
+
+.payCard{background:#fff;border-radius:14px;padding:10px;border:1px solid #e2e8f0;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.totBox{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.totVal{font-size:22px;font-weight:900;color:#15803d}
+.payActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+
+/* توافق شاشة الموبايل بدون تمرير */
+@media(max-width:820px){
+  .posGrid{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  .posSide{display:contents}
+  .brandCard{order:1;padding:8px 10px}
+  .brandCard p{display:none}
+  .miniStats{margin-top:4px}
+  .posMain{order:2}
+  .payCard{order:3;flex:none;padding:8px}
+  .totVal{font-size:18px}
+}
+
+/* شاشة الإدارة والتقارير */
+#vAdm,#vSup{flex:1;overflow-y:auto;padding:10px;max-width:1200px;width:100%;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #e2e8f0}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #f1f5f9;padding-bottom:6px;flex-wrap:wrap;gap:6px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;align-items:end}
+.tabs{display:flex;gap:5px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.tb{background:#fff;border:1px solid #cbd5e1;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:12px}
+.tb.act{background:var(--b);color:#fff;border-color:var(--b)}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.dc{background:#f8fafc;padding:10px;border-radius:10px;border-right:4px solid var(--s)}
+.dc.w{border-right-color:var(--w)}.dc.b{border-right-color:var(--bl)}.dc.d{border-right-color:var(--d)}
+.am{font-size:17px;font-weight:900;margin-top:2px}
+.badge{padding:2px 7px;border-radius:12px;font-size:11px;font-weight:700}
+.bg-d{background:#fee2e2;color:#b91c1c}.bg-s{background:#dcfce7;color:#15803d}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;z-index:998;padding:15px}
 @media print{body *{visibility:hidden}#pa,#pa *{visibility:visible}#pa{position:absolute;left:0;top:0;width:100%}}
 </style>
 </head>
 <body>
 
-<div id="scLogin" class="ov"><div class="box"><div class="mz">MZ</div><h2 style="color:var(--p)">Markit-Z</h2><p style="color:#64748b;margin-bottom:15px">نظام إدارة السوبر ماركت السحابي</p><input id="inCode" placeholder="أدخل كود الدخول..." style="text-align:center;font-weight:bold;margin-bottom:12px"><button class="btn bp" style="width:100%;padding:10px" onclick="login()">دخول للنظام</button><p id="err" style="color:var(--d);margin-top:8px;font-weight:bold"></p></div></div>
+<div id="scLogin" class="ov"><div class="box"><div class="mz">MZ</div><h2 style="color:var(--b)">Markit-Z</h2><p style="color:#64748b;margin:6px 0 15px">النظام السحابي الذكي لإدارة المبيعات والمستودع</p><input id="inCode" placeholder="أدخل كود المحل..." style="text-align:center;font-weight:bold;margin-bottom:12px"><button class="btn bp" style="width:100%;padding:11px;font-size:14px" onclick="login()">دخول للنظام</button><p id="err" style="color:var(--d);margin-top:8px;font-weight:bold"></p></div></div>
 
 <div id="scStop" class="ov hid" style="background:#7f1d1d"><div class="box" style="background:#991b1b;color:#fff;border:2px solid #f87171"><h1>⛔</h1><h2>تم إيقاف اشتراك المحل</h2><p style="margin:10px 0">يرجى التواصل مع الإدارة لتفعيل الاشتراك.</p><button class="btn bdk" onclick="location.reload()">خروج</button></div></div>
 
-<header id="hd" class="hid">
-<div><strong id="stTitle">Markit-Z</strong> <small id="syncSt" style="opacity:.85;font-size:11px"></small></div>
-<div class="dt" id="clk"></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button id="bSync" class="btn bp hid" onclick="pullFromCloud()">🔄 تحديث البيانات</button>
+<div id="appWrap" class="hid">
+<header>
+<div style="display:flex;align-items:center;gap:6px"><strong id="stTitle">Markit-Z</strong><span id="syncSt" style="font-size:10px;opacity:.85"></span></div>
+<div class="dt hid" id="clk"></div>
+<div style="display:flex;gap:5px">
+<button id="bLow" class="btn bd hid" onclick="openAdmLow()">⚠️ نواقص (<span id="lowCnt">0</span>)</button>
+<button id="bSync" class="btn bp hid" onclick="pullFromCloud()">🔄 تحديث</button>
 <button id="bAdm" class="btn bw hid" onclick="openAdm()">⚙ الإدارة</button>
 <button id="bPos" class="btn bs hid" onclick="openPos()">🛒 الكاشير</button>
 <button class="btn bd" onclick="location.reload()">خروج</button>
 </div>
 </header>
 
-<div id="vPos" class="c hid">
-<div class="g3">
-<div class="dc"><small>💵 صندوق الكاش اليومي</small><div class="am" id="dCash">0</div></div>
-<div class="dc w"><small>📒 مبيعات الدين اليوم</small><div class="am" id="dDebt">0</div></div>
-<div class="dc" style="border-right-color:var(--p);display:flex;align-items:center"><button class="btn bdk" style="width:100%" onclick="rstDay()">🔄 تصفير اليوم (تسليم الوردية)</button></div>
+<div id="vPos" class="hid">
+<div class="posGrid">
+<div class="posMain">
+<div class="posTopBar">
+<div><input id="bcIn" list="pList" placeholder="🔍 امسح الباركود أو اكتب اسم المادة..." autofocus><datalist id="pList"></datalist></div>
+<div><input type="number" id="qIn" value="1" step="any" title="الكمية"></div>
+<div><button class="btn bp" style="width:100%;height:100%" onclick="addCart()">⬇ إضافة</button></div>
 </div>
-
-<div class="card">
-<div class="ch"><strong>➕ الباركود أو اسم المادة</strong><small style="color:var(--s)">🟢 جاهز للباركود</small></div>
-<div class="gf">
-<div style="grid-column:span 2"><input id="bcIn" list="pList" placeholder="امسح الباركود أو اكتب الاسم..." autofocus><datalist id="pList"></datalist></div>
-<div><input type="number" id="qIn" value="1" step="any"></div>
-<div><button class="btn bp" style="width:100%" onclick="addCart()">⬇ إضافة</button></div>
+<div class="tblScroll">
+<table><thead><tr><th>#</th><th>المادة</th><th>الكمية (تعديل سريع)</th><th>السعر</th><th>المجموع</th><th>حذف</th></tr></thead><tbody id="tPos"></tbody></table>
 </div>
 </div>
 
-<div class="card">
-<div class="ch"><strong>🧾 الفاتورة (15 خانة)</strong><button class="btn bd" onclick="cart=[];rCart()">🗑 تفريغ</button></div>
-<div style="overflow-x:auto"><table class="pos"><thead><tr><th>#</th><th>المادة</th><th>الكمية/الوزن</th><th>السعر</th><th>المجموع</th><th>X</th></tr></thead><tbody id="tPos"></tbody></table></div>
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px">
-<strong style="font-size:18px;color:var(--p)">الإجمالي: <span id="cTot">0</span> ل.س</strong>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<select id="pMeth" style="width:140px" onchange="document.getElementById('cName').classList.toggle('hid',this.value==='cash')"><option value="cash">💵 كاش</option><option value="debt">📒 دين</option></select>
-<input id="cName" list="cList" placeholder="اسم الزبون..." class="hid" style="width:140px"><datalist id="cList"></datalist>
-<button class="btn bs" onclick="pay(0)">✅ حفظ</button>
-<button class="btn bp" onclick="pay(1)">🖨 طباعة</button>
+<div class="posSide">
+<div class="brandCard">
+<div class="brandRow">
+<div class="bLogo">MZ</div>
+<div>
+<div style="display:flex;align-items:center;gap:6px"><strong>Markit-Z POS</strong><span style="background:rgba(56,189,248,.2);color:#7dd3fc;font-size:10px;padding:1px 6px;border-radius:10px">PRO</span></div>
+<p style="font-size:11px;color:#cbd5e1;margin-top:2px">إدارة ذكية، مبيعات أسرع، وتحكم كامل</p>
 </div>
 </div>
+<div class="miniStats">
+<div class="mBox"><small>💵 كاش اليوم</small><strong id="dCash">0</strong></div>
+<div class="mBox w"><small>📒 دين اليوم</small><strong id="dDebt">0</strong></div>
 </div>
 </div>
 
-<div id="vAdm" class="c hid">
+<div class="payCard">
+<div class="totBox">
+<div><small style="color:#166534;font-weight:700">الإجمالي المطلوب</small><div style="font-size:11px;color:#15803d"><span id="itCnt">0</span> أصناف</div></div>
+<div class="totVal"><span id="cTot">0</span> <small style="font-size:12px">ل.س</small></div>
+</div>
+<div style="display:flex;gap:5px;margin-top:6px">
+<select id="pMeth" style="width:115px;font-weight:700" onchange="document.getElementById('cName').classList.toggle('hid',this.value==='cash')"><option value="cash">💵 نقدي</option><option value="debt">📒 دين</option></select>
+<input id="cName" list="cList" placeholder="اسم الزبون..." class="hid"><datalist id="cList"></datalist>
+<button class="btn bd" onclick="cart=[];rCart()" title="تفريغ الفاتورة">🗑</button>
+</div>
+<div class="payActions">
+<button class="btn bs" style="padding:10px;font-size:13px" onclick="pay(0)">✅ حفظ الفاتورة</button>
+<button class="btn bp" style="padding:10px;font-size:13px" onclick="pay(1)">🖨 حفظ وطباعة</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="vAdm" class="hid">
 <div class="tabs">
-<button class="tb act" onclick="tab('t1',this)">📦 المخزون</button>
+<button class="tb act" id="btnT1" onclick="tab('t1',this)">📦 المستودع والنواقص</button>
 <button class="tb" onclick="tab('t2',this)">📒 الديون</button>
 <button class="tb" onclick="tab('t3',this)">👷 العمال</button>
 <button class="tb" onclick="tab('t4',this)">🚚 الموردين</button>
-<button class="tb" onclick="tab('t5',this)">📊 التقارير والأمان</button>
+<button class="tb" onclick="tab('t5',this)">📊 التقارير المتعمقة</button>
 </div>
 
 <div id="t1" class="tc card">
-<div class="ch"><strong>➕ تعريف مادة جديدة</strong></div>
+<div class="ch"><strong>➕ تعريف / إضافة مادة للمستودع</strong></div>
 <div class="gf" style="margin-bottom:12px">
 <input id="pBc" placeholder="الباركود (اختياري)">
-<input id="pNm" placeholder="اسم المادة">
+<input id="pNm" placeholder="اسم المادة *">
 <select id="pUt"><option value="piece">بالقطعة</option><option value="weight">بالوزن (كيلو)</option></select>
-<input type="number" id="pCs" placeholder="التكلفة">
-<input type="number" id="pPr" placeholder="المبيع">
-<input type="number" id="pSt" step="any" placeholder="الكمية">
-<button class="btn bs" onclick="addP()">💾 حفظ</button>
+<input type="number" id="pCs" placeholder="سعر التكلفة">
+<input type="number" id="pPr" placeholder="سعر المبيع *">
+<input type="number" id="pSt" step="any" placeholder="الكمية المتوفرة">
+<input type="number" id="pMn" step="any" placeholder="حد التنبيه (مثلاً 5)" value="5">
+<button class="btn bs" onclick="addP()">💾 حفظ المادة</button>
 </div>
-<div style="overflow-x:auto"><table><thead><tr><th>باركود</th><th>المادة</th><th>النوع</th><th>تكلفة</th><th>مبيع</th><th>متوفر</th><th>حذف</th></tr></thead><tbody id="tInv"></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>باركود</th><th>المادة</th><th>النوع</th><th>التكلفة</th><th>المبيع</th><th>المتوفر</th><th>حد التنبيه</th><th>الحالة</th><th>حذف</th></tr></thead><tbody id="tInv"></tbody></table></div>
 </div>
 
-<div id="t2" class="tc card hid"><table><thead><tr><th>الزبون</th><th>الدين</th><th>تسديد</th></tr></thead><tbody id="tDbt"></tbody></table></div>
+<div id="t2" class="tc card hid">
+<div class="ch"><strong>📒 سجل ديون الزبائن</strong></div>
+<table><thead><tr><th>اسم الزبون</th><th>إجمالي الدين</th><th>تحصيل دفعة</th></tr></thead><tbody id="tDbt"></tbody></table>
+</div>
 
 <div id="t3" class="tc card hid">
-<div class="gf" style="margin-bottom:10px"><input id="eNm" placeholder="اسم العامل"><input type="number" id="eSl" placeholder="الراتب"><button class="btn bp" onclick="addE()">إضافة</button></div>
-<div class="gf" style="margin-bottom:10px"><select id="aSel"></select><input type="number" id="aAm" placeholder="السلفة"><button class="btn bw" onclick="addA()">تسجيل سلفة</button></div>
-<table><thead><tr><th>العامل</th><th>الراتب</th><th>السلف</th><th>الباقي</th></tr></thead><tbody id="tEmp"></tbody></table>
+<div class="ch"><strong>👷 إدارة العمال والسلف</strong></div>
+<div class="gf" style="margin-bottom:10px"><input id="eNm" placeholder="اسم العامل"><input type="number" id="eSl" placeholder="الراتب الشهري"><button class="btn bp" onclick="addE()">➕ إضافة عامل</button></div>
+<div class="gf" style="margin-bottom:10px"><select id="aSel"></select><input type="number" id="aAm" placeholder="مبلغ السلفة"><button class="btn bw" onclick="addA()">💸 تسجيل سلفة</button></div>
+<table><thead><tr><th>العامل</th><th>الراتب</th><th>السلف المسحوبة</th><th>الصافي المتبقي</th></tr></thead><tbody id="tEmp"></tbody></table>
 </div>
 
 <div id="t4" class="tc card hid">
-<div class="gf" style="margin-bottom:10px"><input id="sNm" placeholder="المورد"><input type="number" id="sTt" placeholder="الإجمالي"><input type="number" id="sPd" placeholder="المدفوع"><button class="btn bs" onclick="addS()">حفظ</button></div>
-<table><thead><tr><th>المورد</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr></thead><tbody id="tSup"></tbody></table>
+<div class="ch"><strong>🚚 حسابات الموردين</strong></div>
+<div class="gf" style="margin-bottom:10px"><input id="sNm" placeholder="اسم المورد / الشركة"><input type="number" id="sTt" placeholder="قيمة الفاتورة"><input type="number" id="sPd" placeholder="المدفوع"><button class="btn bs" onclick="addS()">💾 حفظ</button></div>
+<table><thead><tr><th>المورد</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي له</th></tr></thead><tbody id="tSup"></tbody></table>
 </div>
 
-<div id="t5" class="tc card hid">
+<div id="t5" class="tc hid">
+<div class="card">
 <div class="ch">
-<strong>🛡 النسخ الاحتياطي ومزامنة السحابة</strong>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button class="btn bs" onclick="exportBackup()">💾 حفظ نسخة احتياطية</button>
-<button class="btn bw" onclick="document.getElementById('bkFile').click()">📂 استعادة نسخة</button>
+<strong>📈 ملخص حركة اليوم والوردية</strong>
+<button class="btn bdk" onclick="rstDay()">🔄 تصفير اليوم (تسليم الوردية)</button>
+</div>
+<div class="g4">
+<div class="dc"><small>💵 مبيعات الكاش اليوم</small><div class="am" id="rpCash">0</div></div>
+<div class="dc w"><small>📒 مبيعات الدين اليوم</small><div class="am" id="rpDebt">0</div></div>
+<div class="dc b"><small>🧾 عدد فواتير اليوم</small><div class="am" id="rpCnt">0</div></div>
+<div class="dc"><small>💰 أرباح اليوم الصافية</small><div class="am" id="rpProf">0</div></div>
+</div>
+</div>
+
+<div class="card">
+<div class="ch"><strong>📦 تقرير جرد المستودع ورأس المال الحالي</strong></div>
+<div class="g4">
+<div class="dc b"><small>عدد الأصناف بالمستودع</small><div class="am" id="stItems">0</div></div>
+<div class="dc w"><small>قيمة البضاعة (بسعر التكلفة)</small><div class="am" id="stCost">0</div></div>
+<div class="dc"><small>قيمة البضاعة (بسعر المبيع)</small><div class="am" id="stSell">0</div></div>
+<div class="dc"><small>الربح المتوقع من المخزون</small><div class="am" id="stExp">0</div></div>
+</div>
+</div>
+
+<div class="card">
+<div class="ch">
+<strong>🧾 سجل الفواتير التفصيلي والأرباح الكلية</strong>
+<div style="display:flex;gap:5px;flex-wrap:wrap">
+<button class="btn bs" onclick="exportBackup()">💾 نسخ احتياطي</button>
+<button class="btn bw" onclick="document.getElementById('bkFile').click()">📂 استعادة</button>
 <input type="file" id="bkFile" accept=".json" class="hid" onchange="importBackup(event)">
 </div>
 </div>
-<div class="g3"><div class="dc"><small>المبيعات</small><div class="am" id="rSl">0</div></div><div class="dc"><small>الأرباح</small><div class="am" id="rPr">0</div></div><div class="dc w"><small>الديون</small><div class="am" id="rDb">0</div></div></div>
-<table><thead><tr><th>#</th><th>التاريخ</th><th>الطريقة</th><th>الإجمالي</th></tr></thead><tbody id="tInvs"></tbody></table>
+<div class="g4" style="margin-bottom:10px">
+<div class="dc"><small>إجمالي المبيعات الكلي</small><div class="am" id="rSl">0</div></div>
+<div class="dc"><small>إجمالي الأرباح الكلي</small><div class="am" id="rPr">0</div></div>
+<div class="dc d"><small>إجمالي ديون السوق</small><div class="am" id="rDb">0</div></div>
+</div>
+<input id="invSearch" placeholder="🔍 ابحث برقم الفاتورة أو اسم الزبون..." style="margin-bottom:8px" oninput="renderInvs()">
+<div style="overflow-x:auto"><table><thead><tr><th># الفاتورة</th><th>التاريخ والوقت</th><th>طريقة الدفع</th><th>الإجمالي</th><th>الربح</th><th>التفاصيل</th></tr></thead><tbody id="tInvs"></tbody></table></div>
+</div>
 </div>
 </div>
 
-<div id="vSup" class="c hid">
+<div id="vSup" class="hid">
 <div class="card">
 <div class="ch"><strong>👑 لوحة الإدارة العامة</strong><span id="fbSt">🟢 متصل (بدون VPN)</span></div>
 <div class="gf" style="margin-bottom:15px">
@@ -144,6 +243,15 @@ th,td{border:1px solid #cbd5e1;padding:4px 6px}th{background:#f8fafc;color:var(-
 <div style="overflow-x:auto"><table><thead><tr><th>المحل</th><th>الكود</th><th>الانتهاء</th><th>الحالة</th><th>تحكم</th></tr></thead><tbody id="tSts"></tbody></table></div>
 </div>
 </div>
+</div>
+
+<div id="invModal" class="modal hid" onclick="if(event.target===this)this.classList.add('hid')">
+<div class="box" style="max-width:450px;text-align:right">
+<div class="ch"><strong id="mTitle">تفاصيل الفاتورة</strong><button class="btn bd" onclick="document.getElementById('invModal').classList.add('hid')">X</button></div>
+<div id="mBody" style="max-height:300px;overflow-y:auto;margin-bottom:10px"></div>
+<button class="btn bp" style="width:100%" id="mPrint">🖨 إعادة طباعة الفاتورة</button>
+</div>
+</div>
 
 <div id="pa" class="hid"></div>
 
@@ -152,13 +260,15 @@ const BIN_ID = "6b2ed18827a63f3294da4110";
 const API_KEY = "$2a$10$Zw50a2CR88W2JUYg2xKU9.gtAOGNjLDUbsXGTce.jGL5yIz/qoARO";
 const API_URL = ["https:/", "api.jsonbin.io", "v3", "b", BIN_ID].join("/");
 
-let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,ts:0};
+let cur = null, cart = [], db = {p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,dp:0,dn:0,ts:0};
 
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 setInterval(()=>{
 const n=new Date(),ds=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-document.getElementById('clk').innerText=`📅 ${ds[n.getDay()]} ${n.toLocaleDateString('ar-SY')} ⏰ ${n.toLocaleTimeString('ar-SY')}`;
+const el=document.getElementById('clk');
+if(window.innerWidth>600){el.classList.remove('hid');el.innerText=`📅 ${ds[n.getDay()]} ${n.toLocaleDateString('ar-SY')} ⏰ ${n.toLocaleTimeString('ar-SY')}`;}
+else el.classList.add('hid');
 },1000);
 
 async function getCloud(){
@@ -178,29 +288,29 @@ body: JSON.stringify({stores})
 async function syncToCloud(){
 if(!cur) return;
 try{
-document.getElementById('syncSt').innerText = "⏳ مزامنة...";
+document.getElementById('syncSt').innerText = "⏳";
 const sts = await getCloud();
 if(sts[cur.code]){
 sts[cur.code].storeData = db;
 await setCloud(sts);
-document.getElementById('syncSt').innerText = "☁️ متزامن";
+document.getElementById('syncSt').innerText = "☁️";
 }
-}catch(e){ document.getElementById('syncSt').innerText = "📴 محلي (بدون نت)"; }
+}catch(e){ document.getElementById('syncSt').innerText = "📴"; }
 }
 
 async function pullFromCloud(){
 if(!cur) return;
 try{
-document.getElementById('syncSt').innerText = "⏳ جلب البيانات...";
+document.getElementById('syncSt').innerText = "⏳";
 const sts = await getCloud();
 const s = sts[cur.code];
 if(s && s.storeData && (s.storeData.ts || 0) >= (db.ts || 0)){
-db = s.storeData;
+db = Object.assign({p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,dp:0,dn:0,ts:0}, s.storeData);
 localStorage.setItem('mz_'+cur.code, JSON.stringify(db));
 render();
 }
-document.getElementById('syncSt').innerText = "☁️ محدث";
-}catch(e){ document.getElementById('syncSt').innerText = "📴 بدون نت"; }
+document.getElementById('syncSt').innerText = "☁️";
+}catch(e){ document.getElementById('syncSt').innerText = "📴"; }
 }
 
 async function login(){
@@ -208,13 +318,13 @@ const c=document.getElementById('inCode').value.trim(),er=document.getElementByI
 if(!c)return er.innerText="أدخل الكود!";
 if(c==="ADMIN2026"){
 document.getElementById('scLogin').classList.add('hid');
-document.getElementById('hd').classList.remove('hid');
+document.getElementById('appWrap').classList.remove('hid');
 document.getElementById('vSup').classList.remove('hid');
 loadSts();return;
 }
 er.innerText="جاري الدخول...";
 const sv=localStorage.getItem('mz_'+c);
-if(sv) db=JSON.parse(sv);
+if(sv) db=Object.assign({p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,dp:0,dn:0,ts:0}, JSON.parse(sv));
 try{
 const sts = await getCloud();
 const s = sts[c];
@@ -223,7 +333,7 @@ if(s.status==="stopped"){document.getElementById('scLogin').classList.add('hid')
 cur=s;
 localStorage.setItem('mz_meta_'+c, JSON.stringify(s));
 if(s.storeData && (s.storeData.ts || 0) > (db.ts || 0)){
-db = s.storeData;
+db = Object.assign({p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,dp:0,dn:0,ts:0}, s.storeData);
 localStorage.setItem('mz_'+c, JSON.stringify(db));
 }
 startApp(s);
@@ -233,14 +343,14 @@ if(cachedMeta){
 cur = JSON.parse(cachedMeta);
 if(cur.status==="stopped"){document.getElementById('scLogin').classList.add('hid');document.getElementById('scStop').classList.remove('hid');return;}
 startApp(cur);
-document.getElementById('syncSt').innerText = "📴 وضع أوفلاين";
+document.getElementById('syncSt').innerText = "📴";
 } else er.innerText="⚠️ لا يوجد إنترنت لتفعيل الكود لأول مرة";
 }
 }
 
 function startApp(s){
 document.getElementById('scLogin').classList.add('hid');
-document.getElementById('hd').classList.remove('hid');
+document.getElementById('appWrap').classList.remove('hid');
 document.getElementById('stTitle').innerText=s.name;
 document.getElementById('bAdm').classList.remove('hid');
 document.getElementById('bSync').classList.remove('hid');
@@ -250,7 +360,7 @@ try{
 const x=await getCloud();
 if(x[cur.code]){
 localStorage.setItem('mz_meta_'+cur.code, JSON.stringify(x[cur.code]));
-if(x[cur.code].status==="stopped"){document.getElementById('hd').classList.add('hid');document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}
+if(x[cur.code].status==="stopped"){document.getElementById('appWrap').classList.add('hid');document.getElementById('scStop').classList.remove('hid');}
 }
 }catch(e){}
 },10000);
@@ -295,6 +405,7 @@ syncToCloud();
 
 function openPos(){document.getElementById('vAdm').classList.add('hid');document.getElementById('vPos').classList.remove('hid');document.getElementById('bPos').classList.add('hid');document.getElementById('bAdm').classList.remove('hid');document.getElementById('bcIn').focus();}
 function openAdm(){if(prompt("رمز الإدارة (1234):")!=="1234")return alert("خطأ");document.getElementById('vPos').classList.add('hid');document.getElementById('vAdm').classList.remove('hid');document.getElementById('bAdm').classList.add('hid');document.getElementById('bPos').classList.remove('hid');}
+function openAdmLow(){openAdm();tab('t1',document.getElementById('btnT1'));}
 function tab(id,b){document.querySelectorAll('.tc').forEach(x=>x.classList.add('hid'));document.querySelectorAll('.tb').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.remove('hid');b.classList.add('act');}
 
 function exportBackup(){
@@ -314,7 +425,7 @@ reader.onload = function(ev){
 try{
 const imported = JSON.parse(ev.target.result);
 if(imported && imported.p){
-db = imported; save();
+db = Object.assign({p:[],i:[],d:{},e:[],s:[],dc:0,dd:0,dp:0,dn:0,ts:0}, imported); save();
 alert("✅ تم استعادة جميع بيانات المحل بنجاح!");
 } else alert("❌ ملف غير صالح!");
 }catch(err){ alert("❌ خطأ في قراءة الملف!"); }
@@ -328,67 +439,95 @@ function addCart(){
 const q=document.getElementById('bcIn').value.trim();let qty=parseFloat(document.getElementById('qIn').value)||1;
 if(!q)return;
 const p=db.p.find(x=>x.bc===q||x.nm===q);
-if(!p){alert("المادة غير موجودة!");document.getElementById('bcIn').value="";return;}
+if(!p){alert("المادة غير موجودة بالمستودع!");document.getElementById('bcIn').value="";return;}
 if(p.ut==='weight'&&qty===1){const w=prompt(`وزن (${p.nm}) بالكيلو (مثال 0.5):`,"1");if(w===null)return;qty=parseFloat(w)||1;}
 const ex=cart.find(x=>x.id===p.id);
 if(ex)ex.qty=+(ex.qty+qty).toFixed(3);else cart.push({id:p.id,nm:p.nm,ut:p.ut,pr:p.pr,cs:p.cs,qty});
 document.getElementById('bcIn').value="";document.getElementById('qIn').value="1";document.getElementById('bcIn').focus();rCart();
 }
 
+function chgQty(idx,delta){
+if(!cart[idx])return;
+const step = cart[idx].ut==='weight'?0.25:1;
+const nq = +(cart[idx].qty + (delta*step)).toFixed(3);
+if(nq<=0) cart.splice(idx,1); else cart[idx].qty = nq;
+rCart();
+}
+
+function setQty(idx,val){
+const nq = parseFloat(val);
+if(!nq || nq<=0) cart.splice(idx,1); else cart[idx].qty = +nq.toFixed(3);
+rCart();
+}
+
 function rCart(){
 const tb=document.getElementById('tPos');tb.innerHTML="";let tot=0;
-for(let i=0;i<15;i++){
-const x=cart[i];
-if(x){const rt=Math.round(x.pr*x.qty);tot+=rt;tb.innerHTML+=`<tr><td>${i+1}</td><td>${x.nm}</td><td>${x.qty} ${x.ut==='weight'?'كغ':'قطعة'}</td><td>${x.pr}</td><td>${rt}</td><td><button class="btn bd" style="padding:1px 5px" onclick="cart.splice(${i},1);rCart()">X</button></td></tr>`;}
-else tb.innerHTML+=`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
-}
+cart.forEach((x,i)=>{
+const rt=Math.round(x.pr*x.qty);tot+=rt;
+tb.innerHTML+=`<tr><td>${i+1}</td><td><strong>${x.nm}</strong></td><td><div class="qCtrl"><button class="qBtn bs" onclick="chgQty(${i},1)">+</button><input class="qInp" type="number" step="any" value="${x.qty}" onchange="setQty(${i},this.value)"><button class="qBtn bw" onclick="chgQty(${i},-1)">-</button></div></td><td>${x.pr.toLocaleString()}</td><td><strong>${rt.toLocaleString()}</strong></td><td><button class="btn bd" style="padding:3px 7px" onclick="cart.splice(${i},1);rCart()">X</button></td></tr>`;
+});
+if(!cart.length) tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px">امسح الباركود أو اختر مادة من الأعلى للبدء</td></tr>`;
 document.getElementById('cTot').innerText=tot.toLocaleString();
+document.getElementById('itCnt').innerText=cart.length;
+}
+
+function printInvObj(inv){
+document.getElementById('pa').innerHTML=`<div style="text-align:center;direction:rtl;font-family:sans-serif"><h2>${cur.name}</h2><p>فاتورة #${inv.id} | ${inv.dt}</p><p>الطريقة: ${inv.m}</p><table border="1" style="width:100%;border-collapse:collapse;margin:10px 0"><tr><th>المادة</th><th>الكمية</th><th>المجموع</th></tr>${inv.it.map(x=>`<tr><td>${x.nm}</td><td>${x.qty}</td><td>${Math.round(x.pr*x.qty).toLocaleString()}</td></tr>`).join('')}</table><h3>الإجمالي: ${inv.tot.toLocaleString()} ل.س</h3><p>شكراً لزيارتكم - Markit-Z</p></div>`;
+window.print();
+}
+
+function showInv(id){
+const inv = db.i.find(x=>x.id===id);
+if(!inv) return;
+document.getElementById('mTitle').innerText = `تفاصيل الفاتورة #${inv.id}`;
+document.getElementById('mBody').innerHTML = `<p style="margin-bottom:8px;color:#64748b">${inv.dt} | <strong>${inv.m}</strong></p><table><thead><tr><th>المادة</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${inv.it.map(x=>`<tr><td>${x.nm}</td><td>${x.qty}</td><td>${x.pr}</td><td>${Math.round(x.pr*x.qty).toLocaleString()}</td></tr>`).join('')}</tbody></table><h3 style="margin-top:10px;color:#15803d">الإجمالي: ${inv.tot.toLocaleString()} ل.س (الربح: ${inv.prf.toLocaleString()} ل.س)</h3>`;
+document.getElementById('mPrint').onclick = ()=>printInvObj(inv);
+document.getElementById('invModal').classList.remove('hid');
 }
 
 function pay(prn){
-if(!cart.length)return alert("الفاتورة فارغة");
+if(!cart.length)return alert("الفاتورة فارغة!");
 const m=document.getElementById('pMeth').value,cn=document.getElementById('cName').value.trim();
 if(m==='debt'&&!cn)return alert("اكتب اسم الزبون!");
 let tot=0,prf=0;
 cart.forEach(x=>{const rt=Math.round(x.pr*x.qty);tot+=rt;prf+=Math.round((x.pr-x.cs)*x.qty);const p=db.p.find(y=>y.id===x.id);if(p)p.st=+(p.st-x.qty).toFixed(3);});
 if(m==='cash')db.dc+=tot;else{db.dd+=tot;db.d[cn]=(db.d[cn]||0)+tot;}
+db.dp=(db.dp||0)+prf; db.dn=(db.dn||0)+1;
 const inv={id:Date.now().toString().slice(-5),dt:new Date().toLocaleString('ar-SY'),m:m==='cash'?'نقدي':`دين (${cn})`,tot,prf,it:[...cart]};
 db.i.unshift(inv);save();
-if(prn){document.getElementById('pa').innerHTML=`<div style="text-align:center"><h3>${cur.name}</h3><p>#${inv.id} | ${inv.dt}</p><table border="1" style="width:100%">${inv.it.map(x=>`<tr><td>${x.nm}</td><td>${x.qty}</td><td>${Math.round(x.pr*x.qty)}</td></tr>`).join('')}</table><h3>الإجمالي: ${inv.tot}</h3></div>`;window.print();}
+if(prn) printInvObj(inv);
 cart=[];document.getElementById('cName').value="";rCart();
 }
 
-function rstDay(){if(confirm("تصفير الكاش وديون اليوم؟")){db.dc=0;db.dd=0;save();}}
+function rstDay(){if(confirm("هل تريد تصفير صندوق الكاش وديون وأرباح اليوم لتسليم الوردية؟")){db.dc=0;db.dd=0;db.dp=0;db.dn=0;save();}}
 
 function addP(){
-const bc=document.getElementById('pBc').value.trim()||String(Math.floor(100000+Math.random()*900000)),nm=document.getElementById('pNm').value.trim(),ut=document.getElementById('pUt').value,cs=+document.getElementById('pCs').value||0,pr=+document.getElementById('pPr').value||0,st=+document.getElementById('pSt').value||0;
-if(!nm||!pr)return alert("أدخل الاسم والسعر");
-db.p.push({id:Date.now(),bc,nm,ut,cs,pr,st});
-['pBc','pNm','pCs','pPr','pSt'].forEach(id=>document.getElementById(id).value="");save();
+const bc=document.getElementById('pBc').value.trim()||String(Math.floor(100000+Math.random()*900000)),nm=document.getElementById('pNm').value.trim(),ut=document.getElementById('pUt').value,cs=+document.getElementById('pCs').value||0,pr=+document.getElementById('pPr').value||0,st=+document.getElementById('pSt').value||0,mn=+document.getElementById('pMn').value||5;
+if(!nm||!pr)return alert("أدخل اسم المادة وسعر المبيع!");
+db.p.push({id:Date.now(),bc,nm,ut,cs,pr,st,mn});
+['pBc','pNm','pCs','pPr','pSt'].forEach(id=>document.getElementById(id).value="");document.getElementById('pMn').value="5";save();
 }
 
 function addE(){const nm=document.getElementById('eNm').value.trim(),sl=+document.getElementById('eSl').value||0;if(nm){db.e.push({nm,sl,av:0});document.getElementById('eNm').value="";document.getElementById('eSl').value="";save();}}
 function addA(){const i=document.getElementById('aSel').value,a=+document.getElementById('aAm').value||0;if(i!==""&&a){db.e[i].av+=a;document.getElementById('aAm').value="";save();}}
 function addS(){const nm=document.getElementById('sNm').value.trim(),tt=+document.getElementById('sTt').value||0,pd=+document.getElementById('sPd').value||0;if(nm){db.s.push({nm,tt,pd});['sNm','sTt','sPd'].forEach(id=>document.getElementById(id).value="");save();}}
 
+function renderInvs(){
+const q=(document.getElementById('invSearch')?.value||"").trim();
+let ts=0,tp=0;
+const filtered = db.i.filter(i=>!q || i.id.includes(q) || i.m.includes(q));
+document.getElementById('tInvs').innerHTML=filtered.map(i=>{
+ts+=i.tot;tp+=i.prf;
+return `<tr><td><strong>#${i.id}</strong></td><td>${i.dt}</td><td>${i.m}</td><td>${i.tot.toLocaleString()}</td><td style="color:#15803d">${i.prf.toLocaleString()}</td><td><button class="btn bp" style="padding:3px 8px" onclick="showInv('${i.id}')">👁 تفاصيل</button></td></tr>`;
+}).join('');
+document.getElementById('rSl').innerText=ts.toLocaleString()+" ل.س";
+document.getElementById('rPr').innerText=tp.toLocaleString()+" ل.س";
+}
+
 function render(){
 document.getElementById('dCash').innerText=db.dc.toLocaleString()+" ل.س";
 document.getElementById('dDebt').innerText=db.dd.toLocaleString()+" ل.س";
-const pl=document.getElementById('pList'),ti=document.getElementById('tInv');pl.innerHTML="";ti.innerHTML="";
-db.p.forEach(p=>{pl.innerHTML+=`<option value="${p.bc}">${p.nm}</option><option value="${p.nm}">${p.bc}</option>`;ti.innerHTML+=`<tr><td>${p.bc}</td><td>${p.nm}</td><td>${p.ut==='weight'?'وزن':'قطعة'}</td><td>${p.cs}</td><td>${p.pr}</td><td>${p.st}</td><td><button class="btn bd" onclick="db.p=db.p.filter(x=>x.id!==${p.id});save()">X</button></td></tr>`;});
-const td=document.getElementById('tDbt'),cl=document.getElementById('cList');td.innerHTML="";cl.innerHTML="";let tds=0;
-Object.entries(db.d).forEach(([c,a])=>{tds+=a;cl.innerHTML+=`<option value="${c}">`;td.innerHTML+=`<tr><td>${c}</td><td>${a.toLocaleString()}</td><td><button class="btn bs" onclick="const v=+prompt('المبلغ:');if(v>0){db.d['${c}']=Math.max(0,db.d['${c}']-v);if(!db.d['${c}'])delete db.d['${c}'];save();}">تسديد</button></td></tr>`;});
-const te=document.getElementById('tEmp'),as=document.getElementById('aSel');te.innerHTML="";as.innerHTML="";
-db.e.forEach((e,i)=>{as.innerHTML+=`<option value="${i}">${e.nm}</option>`;te.innerHTML+=`<tr><td>${e.nm}</td><td>${e.sl}</td><td>${e.av}</td><td>${e.sl-e.av}</td></tr>`;});
-document.getElementById('tSup').innerHTML=db.s.map(s=>`<tr><td>${s.nm}</td><td>${s.tt}</td><td>${s.pd}</td><td>${s.tt-s.pd}</td></tr>`).join('');
-let ts=0,tp=0;
-document.getElementById('tInvs').innerHTML=db.i.map(i=>{ts+=i.tot;tp+=i.prf;return `<tr><td>#${i.id}</td><td>${i.dt}</td><td>${i.m}</td><td>${i.tot.toLocaleString()}</td></tr>`;}).join('');
-document.getElementById('rSl').innerText=ts.toLocaleString()+" ل.س";
-document.getElementById('rPr').innerText=tp.toLocaleString()+" ل.س";
-document.getElementById('rDb').innerText=tds.toLocaleString()+" ل.س";
-rCart();
-}
-</script>
-</body>
-</html>
-
+document.getElementById('rpCash').innerText=db.dc.toLocaleString()+" ل.س";
+document.getElementById('rpDebt').innerText=db.dd.toLocaleString()+" ل.س";
+document.getElementById('rpCnt').innerText=(db.dn||0)+" فاتورة";
+docum
