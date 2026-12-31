@@ -530,4 +530,38 @@ document.getElementById('dDebt').innerText=db.dd.toLocaleString()+" ل.س";
 document.getElementById('rpCash').innerText=db.dc.toLocaleString()+" ل.س";
 document.getElementById('rpDebt').innerText=db.dd.toLocaleString()+" ل.س";
 document.getElementById('rpCnt').innerText=(db.dn||0)+" فاتورة";
-docum
+document.getElementById('rpProf').innerText=(db.dp||0).toLocaleString()+" ل.س";
+
+const pl=document.getElementById('pList'),ti=document.getElementById('tInv');pl.innerHTML="";ti.innerHTML="";
+let lowC=0, sCost=0, sSell=0;
+db.p.forEach(p=>{
+const mn = p.mn!==undefined?p.mn:5;
+const isLow = p.st <= mn;
+if(isLow) lowC++;
+sCost += Math.round(p.cs * Math.max(0,p.st));
+sSell += Math.round(p.pr * Math.max(0,p.st));
+pl.innerHTML+=`<option value="${p.bc}">${p.nm}</option><option value="${p.nm}">${p.bc}</option>`;
+ti.innerHTML+=`<tr style="${isLow?'background:#fef2f2':''}"><td>${p.bc}</td><td><strong>${p.nm}</strong></td><td>${p.ut==='weight'?'وزن':'قطعة'}</td><td>${p.cs}</td><td>${p.pr}</td><td><strong>${p.st}</strong></td><td>${mn}</td><td>${isLow?'<span class="badge bg-d">⚠️ قليل</span>':'<span class="badge bg-s">✅ متوفر</span>'}</td><td><button class="btn bd" style="padding:2px 6px" onclick="db.p=db.p.filter(x=>x.id!==${p.id});save()">X</button></td></tr>`;
+});
+
+const bLow=document.getElementById('bLow');
+if(lowC>0){bLow.classList.remove('hid');document.getElementById('lowCnt').innerText=lowC;}else bLow.classList.add('hid');
+document.getElementById('stItems').innerText=db.p.length+" صنف";
+document.getElementById('stCost').innerText=sCost.toLocaleString()+" ل.س";
+document.getElementById('stSell').innerText=sSell.toLocaleString()+" ل.س";
+document.getElementById('stExp').innerText=(sSell-sCost).toLocaleString()+" ل.س";
+
+const td=document.getElementById('tDbt'),cl=document.getElementById('cList');td.innerHTML="";cl.innerHTML="";let tds=0;
+Object.entries(db.d).forEach(([c,a])=>{tds+=a;cl.innerHTML+=`<option value="${c}">`;td.innerHTML+=`<tr><td><strong>${c}</strong></td><td>${a.toLocaleString()} ل.س</td><td><button class="btn bs" onclick="const v=+prompt('المبلغ المسدد من ${c}:');if(v>0){db.d['${c}']=Math.max(0,db.d['${c}']-v);if(!db.d['${c}'])delete db.d['${c}'];save();}">💵 تسديد</button></td></tr>`;});
+document.getElementById('rDb').innerText=tds.toLocaleString()+" ل.س";
+
+const te=document.getElementById('tEmp'),as=document.getElementById('aSel');te.innerHTML="";as.innerHTML="";
+db.e.forEach((e,i)=>{as.innerHTML+=`<option value="${i}">${e.nm}</option>`;te.innerHTML+=`<tr><td>${e.nm}</td><td>${e.sl}</td><td>${e.av}</td><td><strong>${e.sl-e.av}</strong></td></tr>`;});
+document.getElementById('tSup').innerHTML=db.s.map(s=>`<tr><td>${s.nm}</td><td>${s.tt}</td><td>${s.pd}</td><td><strong>${s.tt-s.pd}</strong></td></tr>`).join('');
+renderInvs();
+rCart();
+}
+</script>
+</body>
+</html>
+
