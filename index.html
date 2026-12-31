@@ -463,14 +463,19 @@ rCart();
 
 function rCart(){
 const tb=document.getElementById('tPos');tb.innerHTML="";let tot=0;
-cart.forEach((x,i)=>{
+for(let i=0;i<15;i++){
+const x=cart[i];
+if(x){
 const rt=Math.round(x.pr*x.qty);tot+=rt;
-tb.innerHTML+=`<tr><td>${i+1}</td><td><strong>${x.nm}</strong></td><td><div class="qCtrl"><button class="qBtn bs" onclick="chgQty(${i},1)">+</button><input class="qInp" type="number" step="any" value="${x.qty}" onchange="setQty(${i},this.value)"><button class="qBtn bw" onclick="chgQty(${i},-1)">-</button></div></td><td>${x.pr.toLocaleString()}</td><td><strong>${rt.toLocaleString()}</strong></td><td><button class="btn bd" style="padding:3px 7px" onclick="cart.splice(${i},1);rCart()">X</button></td></tr>`;
-});
-if(!cart.length) tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:30px">امسح الباركود أو اختر مادة من الأعلى للبدء</td></tr>`;
+tb.innerHTML+=`<tr><td style="text-align:center">${i+1}</td><td><strong>${x.nm}</strong></td><td><div class="qCtrl"><button class="qBtn bs" onclick="chgQty(${i},1)">+</button><input class="qInp" type="number" step="any" value="${x.qty}" onchange="setQty(${i},this.value)"><button class="qBtn bw" onclick="chgQty(${i},-1)">-</button></div></td><td>${x.pr.toLocaleString()}</td><td><strong>${rt.toLocaleString()}</strong></td><td style="text-align:center"><button class="btn bd" style="padding:2px 6px" onclick="cart.splice(${i},1);rCart()">X</button></td></tr>`;
+} else {
+tb.innerHTML+=`<tr style="height:26px"><td style="text-align:center;color:#94a3b8">${i+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`;
+}
+}
 document.getElementById('cTot').innerText=tot.toLocaleString();
 document.getElementById('itCnt').innerText=cart.length;
 }
+  
 
 function printInvObj(inv){
 document.getElementById('pa').innerHTML=`<div style="text-align:center;direction:rtl;font-family:sans-serif"><h2>${cur.name}</h2><p>فاتورة #${inv.id} | ${inv.dt}</p><p>الطريقة: ${inv.m}</p><table border="1" style="width:100%;border-collapse:collapse;margin:10px 0"><tr><th>المادة</th><th>الكمية</th><th>المجموع</th></tr>${inv.it.map(x=>`<tr><td>${x.nm}</td><td>${x.qty}</td><td>${Math.round(x.pr*x.qty).toLocaleString()}</td></tr>`).join('')}</table><h3>الإجمالي: ${inv.tot.toLocaleString()} ل.س</h3><p>شكراً لزيارتكم - Markit-Z</p></div>`;
